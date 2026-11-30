@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the eww bar: copy this folder to ~/.config/eww and restart eww.
+# Install the eww bar: copy this folder to ~/.config/eww and reload eww in place.
 #
 #   ./eww/install.sh
 #
@@ -31,13 +31,14 @@ install_theme_hook eww "$SRC/theme-hook.sh"
 echo "Installed the bar to $DEST ($(read_mode) mode)"
 
 if "$EWW" ping >/dev/null 2>&1; then
-  # eww 0.6's reload cannot reopen windows that take arguments (the bar does): restart instead
-  "$EWW" kill >/dev/null 2>&1 || true
-  sleep 0.5
-  if "$DEST/scripts/bars.sh"; then
-    green "Restarted eww"
+  # Reload in place, never restart: the eww process (and the systray it holds) stays,
+  # so tray icons are left alone. `eww reload` waits for the reload and prints config
+  # errors. bars.sh then reopens any bar the reload left closed (stock eww 0.6 cannot
+  # reopen windows opened with --arg).
+  if "$EWW" reload && EWW="$EWW" "$DEST/scripts/bars.sh"; then
+    green "Reloaded the bar"
   else
-    red "eww did not come back up. See why:  ${XDG_STATE_HOME:-$HOME/.local/state}/voyager/eww.log"
+    red "The bar did not reload cleanly. See why:  ${XDG_STATE_HOME:-$HOME/.local/state}/voyager/eww.log"
     exit 1
   fi
 else

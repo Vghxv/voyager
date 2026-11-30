@@ -13,13 +13,14 @@ A click outside the power menu or volume popup closes it.
 ./eww/install.sh
 ```
 
-`eww` must be on `PATH` (AUR: `eww`, or build it). The installer lists any other packages the bar needs and copies everything to `~/.config/eww`. Running it again overwrites voyager's files there, leaves your other files alone and restarts a running bar. There is no undo: edit the files in this repo, not in `~/.config/eww`, and re-run the installer.
+`eww` must be on `PATH` (AUR: `eww`, or build it). The installer lists any other packages the bar needs and copies everything to `~/.config/eww`. Running it again overwrites voyager's files there, leaves your other files alone and reloads a running bar. There is no undo: edit the files in this repo, not in `~/.config/eww`, and re-run the installer.
 
 ## Start
 
 ```bash
 ~/.config/eww/scripts/bars.sh           # open a bar on every monitor now
 ~/.config/eww/scripts/bars.sh toggle    # hide / show all bars (for a keybind)
+~/.config/eww/scripts/bars.sh restart   # restart eww and reopen the bars
 ```
 
 To start it at login and follow monitors being plugged in or out, add `bars.sh watch`:

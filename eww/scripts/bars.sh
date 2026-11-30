@@ -4,6 +4,8 @@
 #   bars.sh          open a bar on each monitor, close bars of monitors that are gone
 #   bars.sh toggle   close every bar if any is open, else open them
 #   bars.sh watch    open them, then follow monitor hotplug (for exec-once)
+#   bars.sh restart  ask eww to quit, then start it and open the bars again. Nothing
+#                    is ever killed: if eww does not quit, it says so and stops.
 #
 # The daemon started here writes to $EWW_LOG, the run before to $EWW_LOG.old.
 #
@@ -19,7 +21,7 @@ hyprctl monitors -j >/dev/null 2>&1 || die "no Hyprland session here — run it 
 ARGS="${*:-}"
 
 monitors() { hyprctl monitors -j | jq -r '.[].name'; }
-open_bars() { "$EWW" active-windows | sed -n 's/^\(bar-[^:]*\):.*/\1/p'; }
+open_bars() { timeout 3 "$EWW" active-windows | sed -n 's/^\(bar-[^:]*\):.*/\1/p'; }
 
 # eww logs to its own file only when started from a terminal; from here its output
 # would be lost, so it goes to $EWW_LOG (the previous run kept as .old).
@@ -51,15 +53,29 @@ sync_bars() {
     printf '%s\n' "${mons[@]}" | grep -qxF "${id#bar-}" || "$EWW" close "$id"
   done
   # a plain `eww open bar` from before would sit on top of one of them
-  if "$EWW" active-windows | grep -q '^bar:'; then "$EWW" close bar; fi
+  if timeout 3 "$EWW" active-windows | grep -q '^bar:'; then "$EWW" close bar; fi
   for m in "${mons[@]}"; do
     open_bars | grep -qxF "bar-$m" ||
       "$EWW" open bar --id "bar-$m" --screen "$m" --arg "monitor=$m"
   done
 }
 
+# Ask eww to quit and wait up to 5 s for it. Returns 1 if it is still there.
+stop_eww() {
+  eww_running || return 0
+  timeout 5 "$EWW" kill >/dev/null 2>&1
+  for _ in {1..25}; do eww_running || return 0; sleep 0.2; done
+  return 1
+}
+
 case "${1:-}" in
   "") sync_bars ;;
+  restart)
+    if ! stop_eww; then
+      echo "--- $(date '+%F %T') ${0##*/} restart: eww did not quit; nothing was killed" >>"$EWW_LOG" 2>/dev/null
+      die "eww did not quit, so it was not restarted (nothing was killed). Its log: $EWW_LOG"
+    fi
+    sync_bars ;;
   toggle)
     ensure_daemon
     mapfile -t ids < <(open_bars)
@@ -74,5 +90,5 @@ case "${1:-}" in
       # give Hyprland a moment to finish setting the monitor up
       case "$line" in monitoradded'>>'*|monitorremoved'>>'*) sleep 0.5; sync_bars ;; esac
     done ;;
-  *) echo "usage: $0 [toggle|watch]" >&2; exit 1 ;;
+  *) echo "usage: $0 [toggle|watch|restart]" >&2; exit 1 ;;
 esac
