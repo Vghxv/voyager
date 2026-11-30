@@ -56,6 +56,7 @@
         :flipped true
         :draw-value true
         :onchange "pactl set-${kind}-volume @DEFAULT_${kind == "sink" ? "SINK" : "SOURCE"}@ {}%"
+        :active {current-value != "Muted" && current-value != ""}   ; locked while muted or missing
         :value {current-value == "Muted" || current-value == "" ? 0 : current-value}
         )
       )

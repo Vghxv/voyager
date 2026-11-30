@@ -76,6 +76,7 @@
         :max 101
         :scroll-amount volume_scroll_amount
         :onchange "wpctl set-volume @DEFAULT_AUDIO_SINK@ {}%"
+        :active {volume != "Muted" && volume != ""}   ; locked while muted or missing
         :value {volume == "Muted" || volume == "" ? 0 : volume}
         )
       )
