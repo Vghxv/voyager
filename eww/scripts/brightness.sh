@@ -3,7 +3,7 @@
 # machines without a backlight. Picks the panel's own backlight (intel_backlight,
 # amdgpu_bl0, nvidia_0, ...) over the ACPI one, which often does nothing.
 #
-# Needs: inotifywait (inotify-tools). Errors go to `eww logs`.
+# Needs: inotifywait (inotify-tools). Errors go to ~/.local/state/voyager/eww.log.
 
 source "$(dirname "$0")/lib.sh"
 

@@ -1,7 +1,9 @@
-# Shared by the bar scripts. Source, don't run. Messages go to stderr: `eww logs`.
+# Shared by the bar scripts. Source, don't run. Messages go to stderr, which the
+# daemon started by bars.sh writes to $EWW_LOG.
 # shellcheck shell=bash
 
 EWW="${EWW:-eww}"
+EWW_LOG="${XDG_STATE_HOME:-$HOME/.local/state}/voyager/eww.log"
 POPUPS=(sound power_menu popup_closer)   # every popup window, closed together
 
 log() { echo "${0##*/}: $*" >&2; }

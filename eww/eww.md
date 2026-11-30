@@ -34,6 +34,8 @@ hl.exec_cmd(os.getenv("HOME") .. "/.config/eww/scripts/bars.sh watch")   -- hypr
 
 Use `bars.sh` rather than `eww open bar`: each bar needs to be told its monitor. If eww is not on `PATH`, prefix the command with `EWW=/path/to/eww`.
 
+The bar's messages and errors go to `~/.local/state/voyager/eww.log` (the previous run's to `eww.log.old`), not to `eww logs`.
+
 ## Detected automatically
 
 Nothing needs editing per machine.
@@ -59,7 +61,7 @@ Without this rule the camera indicator still works, but the button does nothing.
 
 The speaker-wave button: left click opens a speaker + mic popup under it, right click opens pavucontrol. The bar and popup control whichever device is the default, and follow it when it switches (e.g. headphones connecting).
 
-Each scroll notch moves the sliders by `volume_scroll_amount` (in `var.yuck`, in percent) through `:scroll-amount`, which stock eww 0.6 does not have: it needs an eww built with that addition to its `scale` widget. With stock eww the sliders move 1 point per notch and `eww logs` warns that `scroll-amount` is an unknown attribute; everything else works.
+Each scroll notch moves the sliders by `volume_scroll_amount` (in `var.yuck`, in percent) through `:scroll-amount`, which stock eww 0.6 does not have: it needs an eww built with that addition to its `scale` widget. With stock eww the sliders move 1 point per notch and `eww.log` warns that `scroll-amount` is an unknown attribute; everything else works.
 
 ## Change the look
 
@@ -74,13 +76,13 @@ Then run `./eww/install.sh`.
 
 ## If it breaks
 
-Start with `./doctor.sh eww`. Every bar script writes the reason it cannot work to `eww logs`.
+Start with `./doctor.sh eww`. Every bar script writes the reason it cannot work to `~/.local/state/voyager/eww.log`.
 
 | Symptom | Do this |
 |---|---|
-| No bar at all | `~/.config/eww/scripts/bars.sh`, then read its error, or `eww logs` |
+| No bar at all | `~/.config/eww/scripts/bars.sh`, then read its error, or `eww.log` |
 | Bar on one monitor only | `bars.sh` again; for hotplug, start it with `bars.sh watch` |
-| A cell is empty (workspaces, volume, brightness) | `eww logs`: it names the missing package or device |
+| A cell is empty (workspaces, volume, brightness) | `eww.log`: it names the missing package or device |
 | Bar looks wrong after a `git pull` | `./eww/install.sh` |
 | Webcam button does nothing | add the sudoers rule above |
 | Light/dark switch does not change the bar | `~/.config/scripts/voyager-theme apply` shows the error |

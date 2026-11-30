@@ -4,7 +4,7 @@
 # "active" is the focused workspace, "monitors" the workspace each monitor shows
 # (each bar highlights the one on its own monitor).
 #
-# Needs: hyprctl, jq, socat. Errors go to `eww logs`.
+# Needs: hyprctl, jq, socat. Errors go to ~/.local/state/voyager/eww.log.
 
 source "$(dirname "$0")/lib.sh"
 

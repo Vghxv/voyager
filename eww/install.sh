@@ -37,7 +37,7 @@ if "$EWW" ping >/dev/null 2>&1; then
   if "$DEST/scripts/bars.sh"; then
     green "Restarted eww"
   else
-    red "eww did not come back up. See why:  $EWW logs"
+    red "eww did not come back up. See why:  ${XDG_STATE_HOME:-$HOME/.local/state}/voyager/eww.log"
     exit 1
   fi
 else

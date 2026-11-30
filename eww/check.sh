@@ -25,7 +25,7 @@ check_files "icons" "$FIX" "$SRC/icons" "$DEST/assets" light/*.png dark/*.png
 check_same "$SRC/theme-hook.sh" "$THEME_HOOKS/eww" "$FIX"
 
 if ! "$EWW" ping >/dev/null 2>&1; then
-  fail "eww daemon is not running" "$DEST/scripts/bars.sh   (errors: $EWW logs)"
+  fail "eww daemon is not running" "$DEST/scripts/bars.sh   (errors: ~/.local/state/voyager/eww.log)"
 elif ! command -v hyprctl >/dev/null || ! hyprctl monitors -j >/dev/null 2>&1; then
   info "not inside Hyprland: skipped the per-monitor bar check"
 elif ! command -v jq >/dev/null; then
@@ -37,7 +37,7 @@ else
   for m in "${monitors[@]}"; do
     grep -qF "bar-$m:" <<<"$open" || missing+=("$m")
   done
-  if (( ${#missing[@]} )); then fail "no bar on: ${missing[*]}" "$DEST/scripts/bars.sh   (errors: $EWW logs)"
+  if (( ${#missing[@]} )); then fail "no bar on: ${missing[*]}" "$DEST/scripts/bars.sh   (errors: ~/.local/state/voyager/eww.log)"
   else pass "a bar is open on every monitor"; fi
 fi
 
