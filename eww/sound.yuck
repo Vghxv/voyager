@@ -18,12 +18,12 @@
 (defwidget sound_body [mode]
   (box :orientation "h" :class mode
     (audio-control
-      :device-type "SINK"
+      :kind "sink"
       :icon "speaker"
       :current-value volume
       :class "element")
     (audio-control
-      :device-type "SOURCE"
+      :kind "source"
       :icon "mic"
       :current-value mic
       :class "element")
@@ -31,7 +31,9 @@
   )
 
 ; icon: base name of the icon in icons/<mode>/, "-mute" is added when muted
-(defwidget audio-control [device-type icon current-value class]
+; kind: "sink" or "source". pactl, not wpctl: with no mic, wpctl's @DEFAULT_AUDIO_SOURCE@
+; falls back to the speaker, so the mic controls would move the speaker; pactl just fails.
+(defwidget audio-control [kind icon current-value class]
   (box 
     :orientation "v"
     :class class
@@ -40,7 +42,7 @@
       :height 20
       (button 
         :class class
-        :onclick "wpctl set-mute @DEFAULT_AUDIO_${device-type}@ toggle"
+        :onclick "pactl set-${kind}-mute @DEFAULT_${kind == "sink" ? "SINK" : "SOURCE"}@ toggle"
         (bimage :filename "${icon}${current-value == "Muted" ? "-mute" : ""}.png"))
       )
     (box
@@ -53,7 +55,7 @@
         :orientation "v"
         :flipped true
         :draw-value true
-        :onchange "wpctl set-volume @DEFAULT_AUDIO_${device-type}@ {}%"
+        :onchange "pactl set-${kind}-volume @DEFAULT_${kind == "sink" ? "SINK" : "SOURCE"}@ {}%"
         :value {current-value == "Muted" || current-value == "" ? 0 : current-value}
         )
       )
