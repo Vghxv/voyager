@@ -9,19 +9,19 @@
 #
 # The daemon started here writes to $EWW_LOG, the run before to $EWW_LOG.old.
 #
-# Needs: eww, hyprctl, jq, socat (watch). EWW=/path/to/eww for another binary.
+# Needs: eww on PATH, hyprctl, jq, socat (watch).
 # Docs:  eww/eww.md#start
 
 source "$(dirname "$0")/lib.sh"
 
 die() { log "$*"; exit 1; }
-command -v "$EWW" >/dev/null || die "eww not found — install it or set EWW=/path/to/eww"
+command -v eww >/dev/null || die "eww is not on PATH"
 hyprctl monitors -j >/dev/null 2>&1 || die "no Hyprland session here — run it from inside Hyprland"
 
 ARGS="${*:-}"
 
 monitors() { hyprctl monitors -j | jq -r '.[].name'; }
-open_bars() { timeout 3 "$EWW" active-windows | sed -n 's/^\(bar-[^:]*\):.*/\1/p'; }
+open_bars() { timeout 3 eww active-windows | sed -n 's/^\(bar-[^:]*\):.*/\1/p'; }
 
 # eww logs to its own file only when started from a terminal; from here its output
 # would be lost, so it goes to $EWW_LOG (the previous run kept as .old).
@@ -29,7 +29,7 @@ start_daemon() {
   mkdir -p "${EWW_LOG%/*}"
   [[ -f "$EWW_LOG" ]] && mv -f "$EWW_LOG" "$EWW_LOG.old"
   echo "--- $(date '+%F %T') eww daemon started by ${0##*/} $ARGS" >"$EWW_LOG"
-  "$EWW" daemon >>"$EWW_LOG" 2>&1 </dev/null
+  eww daemon >>"$EWW_LOG" 2>&1 </dev/null
   for _ in {1..10}; do eww_running && break; sleep 0.2; done
   eww_running || die "the eww daemon did not start — see: $EWW_LOG"
 }
@@ -42,7 +42,7 @@ ensure_daemon() {
   eww_running || start_daemon
   mode=$(cat "$HOME/.config/voyager/theme" 2>/dev/null)
   [[ "$mode" == dark ]] || mode=light
-  [[ "$("$EWW" get theme 2>/dev/null)" == "$mode" ]] || "$EWW" update theme="$mode"
+  [[ "$(eww get theme 2>/dev/null)" == "$mode" ]] || eww update theme="$mode"
 }
 
 sync_bars() {
@@ -50,22 +50,22 @@ sync_bars() {
   ensure_daemon
   mapfile -t mons < <(monitors)
   for id in $(open_bars); do
-    printf '%s\n' "${mons[@]}" | grep -qxF "${id#bar-}" || "$EWW" close "$id"
+    printf '%s\n' "${mons[@]}" | grep -qxF "${id#bar-}" || eww close "$id"
   done
   # a plain `eww open bar` from before would sit on top of one of them
-  if timeout 3 "$EWW" active-windows | grep -q '^bar:'; then "$EWW" close bar; fi
+  if timeout 3 eww active-windows | grep -q '^bar:'; then eww close bar; fi
   # --no-daemonize: eww waits only 100 ms for an answer, and `open` takes a late one
   # (e.g. right after a reload) for "no daemon" and starts a second one
   for m in "${mons[@]}"; do
     open_bars | grep -qxF "bar-$m" ||
-      "$EWW" open --no-daemonize bar --id "bar-$m" --screen "$m" --arg "monitor=$m"
+      eww open --no-daemonize bar --id "bar-$m" --screen "$m" --arg "monitor=$m"
   done
 }
 
 # Ask eww to quit and wait up to 5 s for it. Returns 1 if it is still there.
 stop_eww() {
   eww_running || return 0
-  timeout 5 "$EWW" kill >/dev/null 2>&1
+  timeout 5 eww kill >/dev/null 2>&1
   for _ in {1..25}; do eww_running || return 0; sleep 0.2; done
   return 1
 }
@@ -81,7 +81,7 @@ case "${1:-}" in
   toggle)
     ensure_daemon
     mapfile -t ids < <(open_bars)
-    if (( ${#ids[@]} )); then "$EWW" close "${ids[@]}"; else sync_bars; fi ;;
+    if (( ${#ids[@]} )); then eww close "${ids[@]}"; else sync_bars; fi ;;
   watch)
     # one watcher per session: two would race each other on every hotplug
     exec 9>"$XDG_RUNTIME_DIR/voyager-bars-watch.lock"

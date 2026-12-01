@@ -13,7 +13,7 @@ A click outside the power menu or volume popup closes it.
 ./eww/install.sh
 ```
 
-`eww` must be on `PATH` (AUR: `eww`, or build it). The installer lists any other packages the bar needs and copies everything to `~/.config/eww`. Running it again overwrites voyager's files there, leaves your other files alone and reloads a running bar. There is no undo: edit the files in this repo, not in `~/.config/eww`, and re-run the installer.
+`eww` must be on `PATH`, Hyprland's included (AUR: `eww`, or build it). The installer lists any other packages the bar needs and copies everything to `~/.config/eww`. Running it again overwrites voyager's files there, leaves your other files alone and reloads a running bar. There is no undo: edit the files in this repo, not in `~/.config/eww`, and re-run the installer.
 
 ## Start
 
@@ -33,7 +33,7 @@ exec-once = ~/.config/eww/scripts/bars.sh watch        # hyprland.conf
 hl.exec_cmd(os.getenv("HOME") .. "/.config/eww/scripts/bars.sh watch")   -- hyprland.lua, in hyprland.start
 ```
 
-Use `bars.sh` rather than `eww open bar`: each bar needs to be told its monitor. If eww is not on `PATH`, prefix the command with `EWW=/path/to/eww`.
+Use `bars.sh` rather than `eww open bar`: each bar needs to be told its monitor.
 
 The bar's messages and errors go to `~/.local/state/voyager/eww.log` (the previous run's to `eww.log.old`), not to `eww logs`.
 
