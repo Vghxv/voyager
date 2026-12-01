@@ -54,9 +54,11 @@ sync_bars() {
   done
   # a plain `eww open bar` from before would sit on top of one of them
   if timeout 3 "$EWW" active-windows | grep -q '^bar:'; then "$EWW" close bar; fi
+  # --no-daemonize: eww waits only 100 ms for an answer, and `open` takes a late one
+  # (e.g. right after a reload) for "no daemon" and starts a second one
   for m in "${mons[@]}"; do
     open_bars | grep -qxF "bar-$m" ||
-      "$EWW" open bar --id "bar-$m" --screen "$m" --arg "monitor=$m"
+      "$EWW" open --no-daemonize bar --id "bar-$m" --screen "$m" --arg "monitor=$m"
   done
 }
 

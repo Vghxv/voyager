@@ -3,6 +3,9 @@
 ; invisible window where a click outside the popup lands and closes both. It stops
 ; at the bar (the bar's exclusive zone), so the bar's buttons still work.
 ;
+; --no-daemonize: a busy eww that answers `open-many` late must not make it start
+; a second daemon.
+
 (defwindow popup_closer [monitor popup]
   :monitor monitor
   :geometry (geometry :width "100%" :height "100%" :anchor "top left")
@@ -15,6 +18,6 @@
 (defwidget popup_button [popup others monitor class ?onrightclick]
   (button
     :class class
-    :onclick "eww close ${others} ${others}_closer 2>/dev/null; eww open-many --toggle popup_closer:${popup}_closer ${popup} --arg '${popup}_closer:monitor=${monitor}' --arg '${popup}_closer:popup=${popup}' --arg '${popup}:monitor=${monitor}'"
+    :onclick "eww close ${others} ${others}_closer 2>/dev/null; eww open-many --no-daemonize --toggle popup_closer:${popup}_closer ${popup} --arg '${popup}_closer:monitor=${monitor}' --arg '${popup}_closer:popup=${popup}' --arg '${popup}:monitor=${monitor}'"
     :onrightclick onrightclick
     (children)))
