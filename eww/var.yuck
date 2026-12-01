@@ -1,9 +1,9 @@
 ; Bar state. Script paths are relative to the eww config folder.
 ; A script that cannot work (missing package, no device) says why in ~/.local/state/voyager/eww.log.
 
-; key of the system battery in EWW_BATTERY (BAT0, CMB0, ...); "" hides the battery cell
-(defpoll BAT_NAME :interval "1h" :initial "" "scripts/battery_name.sh")
-(defpoll battery_estimate :interval "60s" "scripts/battery_estimate.sh")
+; {"name": key of the system battery in EWW_BATTERY (BAT0, CMB0, ...), "" hides the
+;  battery cell, "estimate": time left, for the tooltip}
+(defpoll battery :interval "60s" :initial '{"name":"","estimate":""}' "scripts/battery.sh")
 
 ; brightness in %, "" without a backlight
 (deflisten brightness :initial "" "scripts/brightness.sh")
@@ -15,7 +15,8 @@
 ; volume change per scroll notch on the volume sliders (needs a patched eww, see eww.md#volume)
 (defvar volume_scroll_amount 5)
 
-; webcam On/Off (device is detected, see scripts/webcam.sh)
+; webcam On/Off (device is detected, see scripts/webcam.sh). The webcam button
+; re-polls it with `eww poll camera` right after a toggle.
 (defpoll camera :interval "2s" "scripts/webcam.sh status")
 
 ; active wifi network, "" when offline

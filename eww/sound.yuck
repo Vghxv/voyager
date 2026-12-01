@@ -1,7 +1,7 @@
 ; Volume/mic popup, opened by w_volctl in eww.yuck
 
-(defwindow sound
-  :monitor "[1,0]"
+(defwindow sound [monitor]
+  :monitor monitor
   :geometry 
   (
    geometry 

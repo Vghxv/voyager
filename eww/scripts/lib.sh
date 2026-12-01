@@ -4,7 +4,6 @@
 
 EWW="${EWW:-eww}"
 EWW_LOG="${XDG_STATE_HOME:-$HOME/.local/state}/voyager/eww.log"
-POPUPS=(sound power_menu popup_closer)   # every popup window, closed together
 
 log() { echo "${0##*/}: $*" >&2; }
 
