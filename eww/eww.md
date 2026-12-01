@@ -25,10 +25,6 @@ A click outside the power menu or volume popup closes it.
 
 To start it at login and follow monitors being plugged in or out, add `bars.sh watch`:
 
-```ini
-exec-once = ~/.config/eww/scripts/bars.sh watch        # hyprland.conf
-```
-
 ```lua
 hl.exec_cmd(os.getenv("HOME") .. "/.config/eww/scripts/bars.sh watch")   -- hyprland.lua, in hyprland.start
 ```
@@ -45,8 +41,7 @@ Nothing needs editing per machine.
 - **Backlight:** the panel's own (`intel_backlight`, `amdgpu_bl0`…) over the ACPI one, which often does nothing. None, and the brightness cell stays empty.
 - **Wifi:** NetworkManager, or `iw` without it. Any interface name.
 - **Monitors:** a bar on every monitor. The power menu opens on the monitor whose bar you clicked.
-- **Hyprland config:** workspace switching works with both `hyprland.lua` and `hyprland.conf`.
-- **Webcam:** the first USB camera. To choose one, set `CAM_USB=<port>` in eww's environment (find it with `grep -il cam /sys/bus/usb/devices/*/product`).
+- **Webcam:** the first USB camera.
 
 ## Webcam
 
@@ -62,7 +57,7 @@ Without this rule the camera indicator still works, but the button does nothing.
 
 The speaker-wave button: left click opens a speaker + mic popup under it, right click opens pavucontrol. The bar and popup control whichever device is the default, and follow it when it switches (e.g. headphones connecting).
 
-Each scroll notch moves the sliders by `volume_scroll_amount` (in `var.yuck`, in percent) through `:scroll-amount`, which stock eww 0.6 does not have: it needs an eww built with that addition to its `scale` widget. With stock eww the sliders move 1 point per notch and `eww.log` warns that `scroll-amount` is an unknown attribute; everything else works.
+Each scroll notch moves the sliders by `volume_scroll_amount` (in `var.yuck`, in percent) through `:scroll-amount`, which needs an eww built with that addition to its `scale` widget.
 
 ## Change the look
 

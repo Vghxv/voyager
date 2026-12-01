@@ -30,22 +30,15 @@ echo "Installed the bar to $DEST ($(read_mode) mode)"
 
 if eww ping >/dev/null 2>&1; then
   # Reload in place, never restart: the eww process (and the systray it holds) stays,
-  # so tray icons are left alone. `eww reload` waits for the reload and prints config
-  # errors. bars.sh then reopens any bar the reload left closed (stock eww 0.6 cannot
-  # reopen windows opened with --arg). eww waits only 100 ms for the daemon's answer:
-  # "Error reading response from server" means it answered late, not that it failed.
-  log="${XDG_STATE_HOME:-$HOME/.local/state}/voyager/eww.log"
+  # so tray icons are left alone, and eww reopens the bars itself. `eww reload` prints
+  # config errors. eww waits only 100 ms for the daemon's answer: "Error reading
+  # response from server" means it answered late, not that it failed.
   if ! out=$(eww reload 2>&1) && [[ "$out" != *"Error reading response from server"* ]]; then
     printf '%s\n' "$out"
-    red "The bar did not reload: fix the error above, then run this again. Log: $log"
+    red "The bar did not reload: fix the error above, then run this again."
     exit 1
   fi
-  if "$DEST/scripts/bars.sh"; then
-    green "Reloaded the bar"
-  else
-    red "The bar reloaded, but not every bar opened. See why:  $log"
-    exit 1
-  fi
+  green "Reloaded the bar"
 else
   echo "eww is not running. Start it:  $DEST/scripts/bars.sh   (at login: see eww/eww.md#start)"
 fi

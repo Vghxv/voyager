@@ -27,8 +27,6 @@ if ! eww ping >/dev/null 2>&1; then
   fail "eww daemon is not running" "$DEST/scripts/bars.sh   (errors: ~/.local/state/voyager/eww.log)"
 elif ! command -v hyprctl >/dev/null || ! hyprctl monitors -j >/dev/null 2>&1; then
   info "not inside Hyprland: skipped the per-monitor bar check"
-elif ! command -v jq >/dev/null; then
-  info "jq is not installed: skipped the per-monitor bar check"
 else
   open=$(eww active-windows 2>/dev/null)
   missing=()

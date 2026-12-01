@@ -52,8 +52,6 @@ sync_bars() {
   for id in $(open_bars); do
     printf '%s\n' "${mons[@]}" | grep -qxF "${id#bar-}" || eww close "$id"
   done
-  # a plain `eww open bar` from before would sit on top of one of them
-  if timeout 3 eww active-windows | grep -q '^bar:'; then eww close bar; fi
   # --no-daemonize: eww waits only 100 ms for an answer, and `open` takes a late one
   # (e.g. right after a reload) for "no daemon" and starts a second one
   for m in "${mons[@]}"; do

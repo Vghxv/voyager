@@ -100,10 +100,9 @@
     (box 
       :class "btn-ws"
       :spacing 10
-      ; hyprland.lua reads `hyprctl dispatch` as Lua, hyprland.conf wants the classic form
       (for ws in "${workspace_state?.workspaces}"
         (button 
-          :onclick "hyprctl dispatch 'hl.dsp.focus({ workspace = ${ws} })' 2>&1 | grep -qx ok || hyprctl dispatch workspace ${ws}"
+          :onclick "hyprctl dispatch 'hl.dsp.focus({ workspace = ${ws} })'"
           :class {ws == (workspace_state?.monitors?.[monitor] ?: workspace_state.active) ? "active" : "inactive"}
           "${ws}"
           )
