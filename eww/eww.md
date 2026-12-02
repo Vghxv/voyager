@@ -21,6 +21,7 @@ A click outside the power menu or volume popup closes it.
 ~/.config/eww/scripts/bars.sh           # open a bar on every monitor now
 ~/.config/eww/scripts/bars.sh toggle    # hide / show all bars (for a keybind)
 ~/.config/eww/scripts/bars.sh restart   # restart eww and reopen the bars
+~/.config/eww/scripts/popup.sh power_menu   # toggle a popup (power_menu or sound) on the focused monitor (for a keybind)
 ```
 
 To start it at login and follow monitors being plugged in or out, add `bars.sh watch`:

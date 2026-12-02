@@ -62,7 +62,6 @@
   (popup_button
     :class class
     :popup "sound"
-    :others "power_menu"
     :monitor monitor
     :onrightclick "sh -c 'pavucontrol &'"
     (bimage 
@@ -91,7 +90,6 @@
     (popup_button
       :class "element menu-button"
       :popup "power_menu"
-      :others "sound"
       :monitor monitor
       (bimage :filename "menu-burger.png")
       )

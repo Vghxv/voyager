@@ -3,8 +3,7 @@
 ; invisible window where a click outside the popup lands and closes both. It stops
 ; at the bar (the bar's exclusive zone), so the bar's buttons still work.
 ;
-; --no-daemonize: a busy eww that answers `open-many` late must not make it start
-; a second daemon.
+; Opened and closed by scripts/popup.sh, from the bar buttons and keybinds.
 
 (defwindow popup_closer [monitor popup]
   :monitor monitor
@@ -13,11 +12,11 @@
   :focusable "none"
   (eventbox :onclick "eww close ${popup} ${popup}_closer"))
 
-; A bar button that toggles <popup> and its closer, first closing the <others> popup
+; A bar button that toggles <popup> and its closer, first closing any other popup
 ; (one popup at a time).
-(defwidget popup_button [popup others monitor class ?onrightclick]
+(defwidget popup_button [popup monitor class ?onrightclick]
   (button
     :class class
-    :onclick "eww close ${others} ${others}_closer 2>/dev/null; eww open-many --no-daemonize --toggle popup_closer:${popup}_closer ${popup} --arg '${popup}_closer:monitor=${monitor}' --arg '${popup}_closer:popup=${popup}' --arg '${popup}:monitor=${monitor}'"
+    :onclick "${EWW_CONFIG_DIR}/scripts/popup.sh ${popup} ${monitor}"
     :onrightclick onrightclick
     (children)))
