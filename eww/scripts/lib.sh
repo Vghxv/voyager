@@ -1,8 +1,8 @@
-# Shared by the bar scripts. Source, don't run. Messages go to stderr: `eww logs`.
+# Shared by the bar scripts. Source, don't run. Messages go to stderr, which the
+# daemon started by bars.sh writes to $EWW_LOG.
 # shellcheck shell=bash
 
-EWW="${EWW:-eww}"
-POPUPS=(sound power_menu popup_closer)   # every popup window, closed together
+EWW_LOG="${XDG_STATE_HOME:-$HOME/.local/state}/voyager/eww.log"
 
 log() { echo "${0##*/}: $*" >&2; }
 
@@ -17,7 +17,7 @@ need() {
   done
 }
 
-eww_running() { "$EWW" ping >/dev/null 2>&1; }
+eww_running() { eww ping >/dev/null 2>&1; }
 
 hypr_socket() { echo "${XDG_RUNTIME_DIR:-/run/user/$UID}/hypr/${HYPRLAND_INSTANCE_SIGNATURE:-}/.socket2.sock"; }
 

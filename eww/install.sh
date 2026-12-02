@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Install the eww bar: copy this folder to ~/.config/eww and restart eww.
+# Install the eww bar: copy this folder to ~/.config/eww and reload eww in place.
 #
 #   ./eww/install.sh
 #
 # One way: the repo is the source of truth, nothing is backed up or read back.
-# Set EWW=/path/to/eww to use an eww that is not on PATH.
 # Docs: eww/eww.md
 
 set -euo pipefail
@@ -14,11 +13,10 @@ SRC="$(dirname "$(readlink -f "$0")")"
 source "$SRC/../lib/common.sh"
 
 DEST="$HOME/.config/eww"
-EWW="${EWW:-eww}"
 
 parse_option -- "$@"
 require_user
-command -v "$EWW" >/dev/null || { red "eww is not on PATH. Install it (AUR: eww) or set EWW=/path/to/eww."; exit 1; }
+command -v eww >/dev/null || { red "eww is not on PATH. Install it (AUR: eww) and put it on PATH."; exit 1; }
 check_deps "$SRC/deps"
 
 require_lfs_files "$SRC"/icons/*/*.png
@@ -30,16 +28,17 @@ install -m 644 "$SRC"/icons/dark/*.png "$DEST/assets/dark"/
 install_theme_hook eww "$SRC/theme-hook.sh"
 echo "Installed the bar to $DEST ($(read_mode) mode)"
 
-if "$EWW" ping >/dev/null 2>&1; then
-  # eww 0.6's reload cannot reopen windows that take arguments (the bar does): restart instead
-  "$EWW" kill >/dev/null 2>&1 || true
-  sleep 0.5
-  if "$DEST/scripts/bars.sh"; then
-    green "Restarted eww"
-  else
-    red "eww did not come back up. See why:  $EWW logs"
+if eww ping >/dev/null 2>&1; then
+  # Reload in place, never restart: the eww process (and the systray it holds) stays,
+  # so tray icons are left alone, and eww reopens the bars itself. `eww reload` prints
+  # config errors. eww waits only 100 ms for the daemon's answer: "Error reading
+  # response from server" means it answered late, not that it failed.
+  if ! out=$(eww reload 2>&1) && [[ "$out" != *"Error reading response from server"* ]]; then
+    printf '%s\n' "$out"
+    red "The bar did not reload: fix the error above, then run this again."
     exit 1
   fi
+  green "Reloaded the bar"
 else
   echo "eww is not running. Start it:  $DEST/scripts/bars.sh   (at login: see eww/eww.md#start)"
 fi

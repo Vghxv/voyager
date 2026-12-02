@@ -44,8 +44,6 @@ Bind `toggle` to a key, e.g. in `hyprland.lua`:
 hl.bind("SUPER + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/scripts/voyager-theme toggle"))
 ```
 
-If eww is not on Hyprland's `PATH`, start the command with `EWW=/path/to/eww `.
-
 The mode is saved in `~/.config/voyager/theme`. Switching runs one small hook per component from `~/.config/voyager/theme.d/`, which the eww and dunst installers put there. If a hook fails, the others still run and the error tells you how to retry it.
 
 ## How the pieces fit

@@ -11,6 +11,5 @@ set -uo pipefail
 
 case "${1:-}" in light|dark) ;; *) echo "usage: theme-hook.sh light|dark" >&2; exit 2 ;; esac
 
-EWW="${EWW:-eww}"
-"$EWW" ping >/dev/null 2>&1 || exit 0
-"$EWW" update theme="$1"
+eww ping >/dev/null 2>&1 || exit 0
+eww update theme="$1"

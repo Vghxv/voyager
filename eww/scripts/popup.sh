@@ -1,18 +1,24 @@
 #!/usr/bin/env bash
-# Toggle a bar popup, with popup_closer (popup.yuck) under it so a click outside
-# closes it. EWW: the eww binary (the bar passes its own).
+# Toggle a bar popup (sound or power_menu, see popup.yuck) and the closer window
+# under it. Any other open popup is closed first: one popup at a time.
 #
-#   popup.sh <window> [monitor]   toggle <window> on <monitor>
-#   popup.sh close                close every popup
+#   popup.sh <popup> [monitor]   monitor defaults to the focused one (for a keybind)
+#
+# Needs: eww on PATH, hyprctl and jq (no monitor given).
+# Docs:  eww/eww.md
 
 source "$(dirname "$0")/lib.sh"
-eww=("$EWW" --config "$(dirname "$(dirname "$(readlink -f "$0")")")")
 
-[[ -n "${1:-}" ]] || { echo "usage: $0 <window> [monitor] | close" >&2; exit 1; }
-was_open=$("${eww[@]}" active-windows | awk -F: -v w="$1" '$1 == w')
-"${eww[@]}" close "${POPUPS[@]}" 2>/dev/null
-[[ "$1" == close || -n "$was_open" ]] && exit 0
+popup="${1:?usage: $0 <popup> [monitor]}"
+monitor="${2:-$(hyprctl activeworkspace -j | jq -r .monitor)}"
 
-screen=()
-[[ -n "${2:-}" ]] && screen=(--screen "$2")
-"${eww[@]}" open popup_closer "${screen[@]}" && "${eww[@]}" open "$1" "${screen[@]}"
+# popups are open as <popup> + <popup>_closer
+for closer in $(timeout 3 eww active-windows | sed -n 's/^\([^:]*_closer\):.*/\1/p'); do
+  [[ "$closer" == "${popup}_closer" ]] || eww close "${closer%_closer}" "$closer"
+done
+
+# --no-daemonize: a busy eww that answers late must not make this start a second daemon
+eww open-many --no-daemonize --toggle "popup_closer:${popup}_closer" "$popup" \
+  --arg "${popup}_closer:monitor=$monitor" \
+  --arg "${popup}_closer:popup=$popup" \
+  --arg "$popup:monitor=$monitor"

@@ -25,19 +25,19 @@
     :text_off "📷" 
     :color_on "camera_on" 
     :color_off "element" 
-    :cmd "EWW='${EWW_EXECUTABLE}' ${EWW_CONFIG_DIR}/scripts/webcam.sh toggle"
+    :cmd "${EWW_CONFIG_DIR}/scripts/webcam.sh toggle; eww poll camera"
     )
   )
 
 
 (defwidget w_battery []
  (inp
-    :class {EWW_BATTERY?.[BAT_NAME]?.status != "Discharging" ? "bat-charging" :
-     EWW_BATTERY?.[BAT_NAME]?.capacity < 25 ? "bat-low" :
-     EWW_BATTERY?.[BAT_NAME]?.capacity < 50 ? "bat-mid" : "element" }
+    :class {EWW_BATTERY?.[battery.name]?.status != "Discharging" ? "bat-charging" :
+     EWW_BATTERY?.[battery.name]?.capacity < 25 ? "bat-low" :
+     EWW_BATTERY?.[battery.name]?.capacity < 50 ? "bat-mid" : "element" }
     :filename "battery.png"
-    :text "${EWW_BATTERY?.[BAT_NAME]?.capacity}%"
-    :tooltip "${battery_estimate}"
+    :text "${EWW_BATTERY?.[battery.name]?.capacity}%"
+    :tooltip "${battery.estimate}"
   )
 )
 
@@ -59,9 +59,10 @@
 
 ; left click: volume/mic popup (sound.yuck) on this monitor; right click: pavucontrol
 (defwidget w_volctl [class monitor]
-  (button 
-    :class class 
-    :onclick "EWW='${EWW_EXECUTABLE}' ${EWW_CONFIG_DIR}/scripts/popup.sh sound '${monitor}'"
+  (popup_button
+    :class class
+    :popup "sound"
+    :monitor monitor
     :onrightclick "sh -c 'pavucontrol &'"
     (bimage 
       :filename "sound-wave.png")
@@ -76,6 +77,7 @@
         :max 101
         :scroll-amount volume_scroll_amount
         :onchange "wpctl set-volume @DEFAULT_AUDIO_SINK@ {}%"
+        :active {volume != "Muted" && volume != ""}   ; locked while muted or missing
         :value {volume == "Muted" || volume == "" ? 0 : volume}
         )
       )
@@ -85,9 +87,10 @@
 (defwidget cBoxStart [monitor]
   (box :space-evenly false
        :spacing 10
-    (button
+    (popup_button
       :class "element menu-button"
-      :onclick "EWW='${EWW_EXECUTABLE}' ${EWW_CONFIG_DIR}/scripts/popup.sh power_menu '${monitor}'"
+      :popup "power_menu"
+      :monitor monitor
       (bimage :filename "menu-burger.png")
       )
     (cell :width 80 (w_time :class "element" :format "%R"))
@@ -97,7 +100,7 @@
       :spacing 10
       (for ws in "${workspace_state?.workspaces}"
         (button 
-          :onclick "${EWW_CONFIG_DIR}/scripts/workspace.sh ${ws}"
+          :onclick "hyprctl dispatch 'hl.dsp.focus({ workspace = ${ws} })'"
           :class {ws == (workspace_state?.monitors?.[monitor] ?: workspace_state.active) ? "active" : "inactive"}
           "${ws}"
           )
@@ -118,7 +121,7 @@
     (cell :width 40 (w_camera))
     (box
       :width 80
-      :visible {BAT_NAME != ""}
+      :visible {battery.name != ""}
       (w_battery)
       )
     (box

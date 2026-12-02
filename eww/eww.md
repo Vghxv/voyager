@@ -13,26 +13,26 @@ A click outside the power menu or volume popup closes it.
 ./eww/install.sh
 ```
 
-`eww` must be on `PATH` (AUR: `eww`, or build it). The installer lists any other packages the bar needs and copies everything to `~/.config/eww`. Running it again overwrites voyager's files there, leaves your other files alone and restarts a running bar. There is no undo: edit the files in this repo, not in `~/.config/eww`, and re-run the installer.
+`eww` must be on `PATH`, Hyprland's included (AUR: `eww`, or build it). The installer lists any other packages the bar needs and copies everything to `~/.config/eww`. Running it again overwrites voyager's files there, leaves your other files alone and reloads a running bar. There is no undo: edit the files in this repo, not in `~/.config/eww`, and re-run the installer.
 
 ## Start
 
 ```bash
 ~/.config/eww/scripts/bars.sh           # open a bar on every monitor now
 ~/.config/eww/scripts/bars.sh toggle    # hide / show all bars (for a keybind)
+~/.config/eww/scripts/bars.sh restart   # restart eww and reopen the bars
+~/.config/eww/scripts/popup.sh power_menu   # toggle a popup (power_menu or sound) on the focused monitor (for a keybind)
 ```
 
 To start it at login and follow monitors being plugged in or out, add `bars.sh watch`:
-
-```ini
-exec-once = ~/.config/eww/scripts/bars.sh watch        # hyprland.conf
-```
 
 ```lua
 hl.exec_cmd(os.getenv("HOME") .. "/.config/eww/scripts/bars.sh watch")   -- hyprland.lua, in hyprland.start
 ```
 
-Use `bars.sh` rather than `eww open bar`: each bar needs to be told its monitor. If eww is not on `PATH`, prefix the command with `EWW=/path/to/eww`.
+Use `bars.sh` rather than `eww open bar`: each bar needs to be told its monitor.
+
+The bar's messages and errors go to `~/.local/state/voyager/eww.log` (the previous run's to `eww.log.old`), not to `eww logs`.
 
 ## Detected automatically
 
@@ -42,8 +42,7 @@ Nothing needs editing per machine.
 - **Backlight:** the panel's own (`intel_backlight`, `amdgpu_bl0`…) over the ACPI one, which often does nothing. None, and the brightness cell stays empty.
 - **Wifi:** NetworkManager, or `iw` without it. Any interface name.
 - **Monitors:** a bar on every monitor. The power menu opens on the monitor whose bar you clicked.
-- **Hyprland config:** workspace switching works with both `hyprland.lua` and `hyprland.conf`.
-- **Webcam:** the first USB camera. To choose one, set `CAM_USB=<port>` in eww's environment (find it with `grep -il cam /sys/bus/usb/devices/*/product`).
+- **Webcam:** the first USB camera.
 
 ## Webcam
 
@@ -59,7 +58,7 @@ Without this rule the camera indicator still works, but the button does nothing.
 
 The speaker-wave button: left click opens a speaker + mic popup under it, right click opens pavucontrol. The bar and popup control whichever device is the default, and follow it when it switches (e.g. headphones connecting).
 
-Each scroll notch moves the sliders by `volume_scroll_amount` (in `var.yuck`, in percent) through `:scroll-amount`, which stock eww 0.6 does not have: it needs an eww built with that addition to its `scale` widget. With stock eww the sliders move 1 point per notch and `eww logs` warns that `scroll-amount` is an unknown attribute; everything else works.
+Each scroll notch moves the sliders by `volume_scroll_amount` (in `var.yuck`, in percent) through `:scroll-amount`, which needs an eww built with that addition to its `scale` widget.
 
 ## Change the look
 
@@ -74,13 +73,13 @@ Then run `./eww/install.sh`.
 
 ## If it breaks
 
-Start with `./doctor.sh eww`. Every bar script writes the reason it cannot work to `eww logs`.
+Start with `./doctor.sh eww`. Every bar script writes the reason it cannot work to `~/.local/state/voyager/eww.log`.
 
 | Symptom | Do this |
 |---|---|
-| No bar at all | `~/.config/eww/scripts/bars.sh`, then read its error, or `eww logs` |
+| No bar at all | `~/.config/eww/scripts/bars.sh`, then read its error, or `eww.log` |
 | Bar on one monitor only | `bars.sh` again; for hotplug, start it with `bars.sh watch` |
-| A cell is empty (workspaces, volume, brightness) | `eww logs`: it names the missing package or device |
+| A cell is empty (workspaces, volume, brightness) | `eww.log`: it names the missing package or device |
 | Bar looks wrong after a `git pull` | `./eww/install.sh` |
 | Webcam button does nothing | add the sudoers rule above |
 | Light/dark switch does not change the bar | `~/.config/scripts/voyager-theme apply` shows the error |
