@@ -11,7 +11,8 @@
     width = 340
     height = (0, 300)
     origin = top-right
-    offset = (10, 50)          # below a top bar: raise the 50 if your bar is taller
+    # below a top bar: raise the 50 if your bar is taller
+    offset = (10, 50)
     scale = 0
     notification_limit = 6
     gap_size = 6
@@ -41,8 +42,8 @@
     show_age_threshold = 60
     ellipsize = end
     ignore_newline = no
-    stack_duplicates = true
-    hide_duplicate_count = false
+    # every notification gets its own popup, no "(N)" merging
+    stack_duplicates = false
     show_indicators = yes
     indicate_hidden = yes
     sort = yes
