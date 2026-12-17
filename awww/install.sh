@@ -22,7 +22,6 @@ LISTEN_UNIT=voyager-sky.service
 LISTEN_FILE="$SYSTEMD_USER/$LISTEN_UNIT"
 SKY_CMD="$BIN_DIR/voyager-sky"
 OWN_UNIT_FILE="$SYSTEMD_OWN/$UNIT"     # would override voyager's, so it is moved aside
-HYPR_CONF="$CONFIG_HOME/hypr/hyprland.lua"
 
 restore() {
   if systemctl --user disable --now "$LISTEN_UNIT" 2>/dev/null; then green "Stopped and disabled $LISTEN_UNIT"; fi
@@ -97,11 +96,6 @@ systemctl --user daemon-reload
 systemctl --user enable -q "$LISTEN_UNIT"
 systemctl --user restart "$LISTEN_UNIT"
 green "Started $LISTEN_UNIT (drag mode: hold the left button on empty desktop)"
-
-# a listen started by Hyprland too would race the service at login: one of them exits
-if [[ -f "$HYPR_CONF" ]] && grep -n 'voyager-sky listen' "$HYPR_CONF" | grep -v '^[0-9]*:\s*--'; then
-  red "$HYPR_CONF still starts voyager-sky listen (lines above): remove it, $LISTEN_UNIT starts it now."
-fi
 
 echo
 echo "From the keyboard: bind a key to \"$SKY_CMD toggle\" (Esc or toggle again sets the wallpaper)"

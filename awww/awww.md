@@ -37,7 +37,7 @@ The first time, Voyager 1 is in the middle. After that, re-running the installer
 
 ## Drag mode
 
-**Hold the left button on empty desktop** for about 0.4 s, without moving, and drag mode opens with the sky already in your hand: keep holding and drag. This needs `voyager-sky listen` running. The installer runs it as a second systemd user service, `voyager-sky.service`, which starts with your graphical session (after awww) and is restarted each time you re-run the installer, so the new binary takes over. You don't add anything to `hyprland.lua`; if it still starts `voyager-sky listen` from an older setup, remove that line (the installer warns about it), or the two race at login and one exits with "already listening".
+**Hold the left button on empty desktop** for about 0.4 s, without moving, and drag mode opens with the sky already in your hand: keep holding and drag. This needs `voyager-sky listen` running. The installer runs it as a second systemd user service, `voyager-sky.service`, which starts with your graphical session (after awww) and is restarted each time you re-run the installer, so the new binary takes over. You don't add anything to `hyprland.lua`; if it still starts `voyager-sky listen` from an older setup, remove that line (`./doctor.sh awww` finds it), or the two race at login and one exits with "already listening".
 
 `listen` puts an invisible surface under your windows on every monitor. It only gets clicks where no window covers the desktop, so holding the button over a window, or a quick click on the desktop, does nothing. While waiting it uses about 6 MB of memory and no CPU.
 
