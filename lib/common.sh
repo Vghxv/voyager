@@ -6,9 +6,16 @@ VOYAGER_CONF="$HOME/.config/voyager"          # saved mode + theme hooks
 THEME_HOOKS="$VOYAGER_CONF/theme.d"           # one hook per component
 BIN_DIR="$HOME/.local/bin"                    # XDG's folder for user programs; it has no variable
 THEME_CMD="$BIN_DIR/voyager-theme"
-HYPR_VOYAGER="$HOME/.config/hypr/voyager"     # shared by awww and hyprlock
-SYSTEMD_USER="$HOME/.config/systemd/user"
 PLYMOUTH_THEME_DIR=/usr/share/plymouth/themes/voyager
+
+# XDG base directories, with the spec's defaults
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+VOYAGER_DATA="$DATA_HOME/voyager"             # installed, read-only: sky/, probe.png
+VOYAGER_STATE="$STATE_HOME/voyager"           # written at run time: wallpaper.png, lock.png, view.json
+SYSTEMD_USER="$DATA_HOME/systemd/user"        # units of packages installed in $HOME
+SYSTEMD_OWN="$CONFIG_HOME/systemd/user"       # your own units; they override the ones above
 
 # Colours only on a terminal, and never with NO_COLOR set.
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then

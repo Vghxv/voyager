@@ -10,7 +10,7 @@ ConditionEnvironment=WAYLAND_DISPLAY
 [Service]
 Type=simple
 # stops cleanly on SIGTERM; a second listen exits with "already listening"
-ExecStart=%h/.config/hypr/voyager/voyager-sky listen
+ExecStart=%h/.local/bin/voyager-sky listen
 Restart=on-failure
 RestartSec=2
 Slice=session.slice

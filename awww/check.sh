@@ -9,23 +9,21 @@ SRC="$(dirname "$(readlink -f "$0")")"
 source "$SRC/../lib/common.sh"
 UNIT=awww.service
 FIX="./awww/install.sh"
-SKY="$HYPR_VOYAGER/voyager-sky"
+SKY="$BIN_DIR/voyager-sky"
 
 [[ -f "$SYSTEMD_USER/$UNIT" ]] || not_installed "$FIX"
 
 check_deps_report "$SRC/deps" "awww"
 cd "$SRC/sky" || exit 1
 mapfile -t sky_files < <(find . -type f -printf '%P\n' | sort)
-check_files "sky data" "$FIX" "$SRC/sky" "$HYPR_VOYAGER/sky" "${sky_files[@]}"
+check_files "sky data" "$FIX" "$SRC/sky" "$VOYAGER_DATA/sky" "${sky_files[@]}"
 
 if [[ -x "$SKY" ]] && "$SKY" --version >/dev/null 2>&1; then pass "voyager-sky runs ($("$SKY" --version))"
 else fail "voyager-sky is missing or does not run" "$FIX"; fi
-if [[ "$(readlink -f "$BIN_DIR/voyager-sky")" == "$(readlink -f "$SKY")" ]]; then pass "~/.local/bin/voyager-sky points at it"
-else fail "~/.local/bin/voyager-sky is missing" "$FIX"; fi
 
 missing=()
-for f in wallpaper.png lock.png view.json; do [[ -s "$HYPR_VOYAGER/$f" ]] || missing+=("$f"); done
-if (( ${#missing[@]} )); then fail "missing in $HYPR_VOYAGER: ${missing[*]}" "$SKY apply"
+for f in wallpaper.png lock.png view.json; do [[ -s "$VOYAGER_STATE/$f" ]] || missing+=("$f"); done
+if (( ${#missing[@]} )); then fail "missing in $VOYAGER_STATE: ${missing[*]}" "$SKY apply"
 else pass "wallpaper.png, lock.png and view.json are there"; fi
 
 if systemctl --user is-active -q graphical-session.target; then pass "systemd graphical session is up"

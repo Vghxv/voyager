@@ -25,7 +25,7 @@ fn milky_way() -> [f32; 3] {
         .unwrap_or(MILKY_WAY)
 }
 /// How the constellation stars are drawn: a style (sky.wgsl star_vs) and the strength
-/// of their glow. ~/.config/hypr/voyager/stars.json ({"style": "photo", "glow": 1.0}),
+/// of their glow. $XDG_CONFIG_HOME/voyager/stars.json ({"style": "photo", "glow": 1.0}),
 /// or VOYAGER_SKY_STARS=photo,1.0 for trying them out; photo at 1.5 without either.
 const STAR_STYLES: [&str; 4] = ["classic", "soft", "photo", "eye"];
 
@@ -59,7 +59,7 @@ fn star_style() -> [f32; 2] {
         }
         eprintln!("voyager-sky: VOYAGER_SKY_STARS={s}: expected one of {} and a strength", STAR_STYLES.join("/"));
     }
-    std::fs::read(crate::wallpaper::out_dir().join("stars.json"))
+    std::fs::read(crate::paths::config().join("stars.json"))
         .ok()
         .and_then(|b| serde_json::from_slice::<StarStyle>(&b).ok())
         .and_then(|s| s.uniform())

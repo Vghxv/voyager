@@ -48,7 +48,7 @@ The mode is saved in `~/.config/voyager/theme`. Switching runs one small hook pe
 
 ## How the pieces fit
 
-The components share a look and work on their own, with one link: the lock screen shows the wallpaper's sky. Each time voyager-sky sets the wallpaper (install, `voyager-sky apply`, leaving drag mode) it also writes `~/.config/hypr/voyager/lock.png`, the same view without the small probe, and hyprlock uses that as its background. Without the wallpaper, the lock screen is plain navy.
+The components share a look and work on their own, with one link: the lock screen shows the wallpaper's sky. Each time voyager-sky sets the wallpaper (install, `voyager-sky apply`, leaving drag mode) it also writes `~/.local/state/voyager/lock.png`, the same view without the small probe, and hyprlock uses that as its background. Without the wallpaper, the lock screen is plain navy.
 
 Each folder holds its files, an `install.sh`, a `check.sh` (used by `doctor.sh`) and a `deps` file listing the commands it needs.
 
@@ -63,6 +63,15 @@ src/         the Plymouth generators; art/ the SVG artwork, sky/ the scripts tha
 docs/        preview.gif, recorded by src/gen-plymouth-preview.py
 doctor.sh    runs every check.sh
 ```
+
+Installed files follow the [XDG Base Directory spec](https://specifications.freedesktop.org/basedir-spec/latest/). The docs write the default folders; if you set an `XDG_*_HOME` variable, voyager uses that instead.
+
+| Folder | Variable | What voyager keeps there |
+|---|---|---|
+| `~/.local/bin` | — | `voyager-sky`, `voyager-theme` |
+| `~/.local/share` | `XDG_DATA_HOME` | `voyager/`: the sky data and the lock screen's probe; `systemd/user/`: the wallpaper's two units |
+| `~/.local/state` | `XDG_STATE_HOME` | `voyager/`: the wallpaper, lock screen image and saved view, the bar's log |
+| `~/.config` | `XDG_CONFIG_HOME` | `voyager/stars.json`, which you write; the configs of eww, dunst and hyprlock, where those programs look for them |
 
 A few things are kept in step by hand, because they change rarely:
 

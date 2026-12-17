@@ -28,8 +28,9 @@ sudo pacman -S awww rust
 The installer:
 
 - builds `voyager-sky` (a small Rust program; the first build takes a few minutes)
-- installs it with the sky data to `~/.config/hypr/voyager/` and links it as `~/.local/bin/voyager-sky`
+- installs it as `~/.local/bin/voyager-sky`, with the sky data in `~/.local/share/voyager/sky/`
 - renders the wallpaper at your largest monitor's size
+- installs both systemd units to `~/.local/share/systemd/user/`; an `awww.service` of your own in `~/.config/systemd/user/` would override voyager's, so it is backed up and moved aside
 - enables `voyager-sky.service`, which runs `voyager-sky listen` for drag mode
 
 The first time, Voyager 1 is in the middle. After that, re-running the installer keeps the view you chose. awww is the only wallpaper daemon voyager uses. You do not need hyprpaper, and the installer leaves it alone.
@@ -98,11 +99,11 @@ voyager-sky export --overlay --stars --view 279,39,100 --out summer.png # ... wi
 voyager-sky export --overlay --figures --view 83,2,90 --out orion.png # ... with the figure under the cursor (Orion)
 ```
 
-`export` and `apply` render at your largest monitor's size unless you pass `--size WxH`. Every command takes `--data DIR` to read the sky data from somewhere other than `~/.config/hypr/voyager/sky`.
+`export` and `apply` render at your largest monitor's size unless you pass `--size WxH`. Every command takes `--data DIR` to read the sky data from somewhere other than `~/.local/share/voyager/sky`.
 
-The saved view is in `~/.config/hypr/voyager/view.json` (`ra`, `dec`, `fov`, and `roll`, the tilt in degrees; 0 is north up). Delete it and run `voyager-sky apply` to put Voyager 1 back in the middle.
+The saved view is in `~/.local/state/voyager/view.json`, next to `wallpaper.png` and `lock.png` (`ra`, `dec`, `fov`, and `roll`, the tilt in degrees; 0 is north up). Delete it and run `voyager-sky apply` to put Voyager 1 back in the middle.
 
-**How the stars glow.** `~/.config/hypr/voyager/stars.json` sets the look of the constellation stars, for example `{"style": "photo", "glow": 1.0}`:
+**How the stars glow.** `~/.config/voyager/stars.json` sets the look of the constellation stars, for example `{"style": "photo", "glow": 1.0}`:
 
 | `style` | Look |
 |---|---|
