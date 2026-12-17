@@ -13,7 +13,9 @@ A click outside the power menu or volume popup closes it.
 ./eww/install.sh
 ```
 
-`eww` must be on `PATH`, Hyprland's included (AUR: `eww`, or build it). The installer lists any other packages the bar needs and copies everything to `~/.config/eww`. Running it again overwrites voyager's files there, leaves your other files alone and reloads a running bar. There is no undo: edit the files in this repo, not in `~/.config/eww`, and re-run the installer.
+`eww` must be on `PATH`, Hyprland's included (AUR: `eww`, or build it). The installer lists any other packages the bar needs and copies everything to `~/.config/eww`. An eww config of your own is first moved, as a whole, to `~/.config/eww.bak-<date>`. Running the installer again overwrites voyager's files without a backup, leaves other files there alone and reloads a running bar, so edit the bar in this repo, not in `~/.config/eww`.
+
+`./eww/install.sh --restore` removes the bar and puts your own config back. If you had none, it only removes the bar.
 
 ## Start
 

@@ -126,6 +126,15 @@ backup_file() {
   green "  backed up $target -> $bak"
 }
 
+# backup_dir <dir>: move a folder that is not voyager's to <dir>.bak-YYYYmmdd-HHMMSS,
+# so that none of its files mix with voyager's. The caller checks whose it is.
+backup_dir() {
+  local bak
+  bak="$1.bak-$(date +%Y%m%d-%H%M%S)"
+  mv "$1" "$bak"
+  green "  moved $1 -> $bak"
+}
+
 # latest_backup <target>: print the newest <target>.bak-* (names sort by date), if any.
 latest_backup() {
   local baks
@@ -133,11 +142,12 @@ latest_backup() {
   [[ -e "${baks[0]}" ]] && echo "${baks[-1]}"
 }
 
-# restore_latest <target>: put the newest <target>.bak-* back.
+# restore_latest <target>: put the newest <target>.bak-* back (a folder only if
+# <target> is gone, else it would land inside it).
 restore_latest() {
   local target="$1" last
   last="$(latest_backup "$target")" || { red "No backup found ($target.bak-*)."; return 1; }
-  cp -p "$last" "$target"
+  cp -a "$last" "$target"
   green "Restored $last -> $target"
 }
 
