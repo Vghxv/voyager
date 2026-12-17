@@ -27,7 +27,8 @@ A click outside the power menu or volume popup closes it.
 To start it at login and follow monitors being plugged in or out, add `bars.sh watch`:
 
 ```lua
-hl.exec_cmd(os.getenv("HOME") .. "/.config/eww/scripts/bars.sh watch")   -- hyprland.lua, in hyprland.start
+local config = os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config"   -- hyprland.lua
+hl.exec_cmd(config .. "/eww/scripts/bars.sh watch")                              -- in hyprland.start
 ```
 
 Use `bars.sh` rather than `eww open bar`: each bar needs to be told its monitor.

@@ -8,7 +8,7 @@ SRC="$(dirname "$(readlink -f "$0")")"
 # shellcheck source=../lib/common.sh
 source "$SRC/../lib/common.sh"
 FIX="./hyprlock/install.sh"
-CONF="$HOME/.config/hypr/hyprlock.conf"
+CONF="$CONFIG_HOME/hypr/hyprlock.conf"
 
 [[ -f "$CONF" ]] && grep -q '^# voyager' "$CONF" || not_installed "$FIX"
 

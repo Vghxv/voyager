@@ -71,6 +71,7 @@ Installed files follow the [XDG Base Directory spec](https://specifications.free
 | `~/.local/bin` | — | `voyager-sky`, `voyager-theme` |
 | `~/.local/share` | `XDG_DATA_HOME` | `voyager/`: the sky data, the lock screen's probe and the light/dark hooks; `systemd/user/`: the wallpaper's two units |
 | `~/.local/state` | `XDG_STATE_HOME` | `voyager/`: the wallpaper, lock screen image, saved view and light/dark mode, the bar's log |
+| `~/.cache` | `XDG_CACHE_HOME` | `voyager-sky/`: downloads, only if you rebuild the sky data |
 | `~/.config` | `XDG_CONFIG_HOME` | `voyager/stars.json`, which you write; the configs of eww, dunst and hyprlock, where those programs look for them |
 
 A few things are kept in step by hand, because they change rarely:

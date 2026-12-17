@@ -7,7 +7,7 @@ set -uo pipefail   # no -e: every check runs, failures are reported
 SRC="$(dirname "$(readlink -f "$0")")"
 # shellcheck source=../lib/common.sh
 source "$SRC/../lib/common.sh"
-DIR="$HOME/.config/dunst"
+DIR="$CONFIG_HOME/dunst"
 FIX="./dunst/install.sh"
 
 DROPIN="$DIR/dunstrc.d/90-voyager-theme.conf"

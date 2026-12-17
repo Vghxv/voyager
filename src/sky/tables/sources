@@ -1,5 +1,5 @@
 # The downloads behind the sky data (sky_sources.py), each kept in the cache
-# (~/.cache/voyager-sky, or --cache) under its name and fetched only once.
+# ($XDG_CACHE_HOME/voyager-sky, or --cache) under its name and fetched only once.
 #
 #   modern.json          Stellarium's "modern" sky culture: stick figures, and the
 #                        illustrations install-stellarium-figures.py fetches beside it

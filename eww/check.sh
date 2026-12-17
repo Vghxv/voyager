@@ -7,7 +7,8 @@ set -uo pipefail   # no -e: every check runs, failures are reported
 SRC="$(dirname "$(readlink -f "$0")")"
 # shellcheck source=../lib/common.sh
 source "$SRC/../lib/common.sh"
-DEST="$HOME/.config/eww"
+DEST="$CONFIG_HOME/eww"
+START="$DEST/scripts/bars.sh   (errors: $VOYAGER_STATE/eww.log)"
 FIX="./eww/install.sh"
 
 [[ -f "$DEST/eww.yuck" ]] || not_installed "$FIX"
@@ -24,7 +25,7 @@ check_files "icons" "$FIX" "$SRC/icons" "$DEST/assets" light/*.png dark/*.png
 check_same "$SRC/theme-hook.sh" "$THEME_HOOKS/eww" "$FIX"
 
 if ! eww ping >/dev/null 2>&1; then
-  fail "eww daemon is not running" "$DEST/scripts/bars.sh   (errors: ~/.local/state/voyager/eww.log)"
+  fail "eww daemon is not running" "$START"
 elif ! command -v hyprctl >/dev/null || ! hyprctl monitors -j >/dev/null 2>&1; then
   info "not inside Hyprland: skipped the per-monitor bar check"
 else
@@ -34,7 +35,7 @@ else
   for m in "${monitors[@]}"; do
     grep -qF "bar-$m:" <<<"$open" || missing+=("$m")
   done
-  if (( ${#missing[@]} )); then fail "no bar on: ${missing[*]}" "$DEST/scripts/bars.sh   (errors: ~/.local/state/voyager/eww.log)"
+  if (( ${#missing[@]} )); then fail "no bar on: ${missing[*]}" "$START"
   else pass "a bar is open on every monitor"; fi
 fi
 

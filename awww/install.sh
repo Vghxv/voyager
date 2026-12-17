@@ -22,7 +22,7 @@ LISTEN_UNIT=voyager-sky.service
 LISTEN_FILE="$SYSTEMD_USER/$LISTEN_UNIT"
 SKY_CMD="$BIN_DIR/voyager-sky"
 OWN_UNIT_FILE="$SYSTEMD_OWN/$UNIT"     # would override voyager's, so it is moved aside
-HYPR_CONF="$HOME/.config/hypr/hyprland.lua"
+HYPR_CONF="$CONFIG_HOME/hypr/hyprland.lua"
 
 restore() {
   if systemctl --user disable --now "$LISTEN_UNIT" 2>/dev/null; then green "Stopped and disabled $LISTEN_UNIT"; fi

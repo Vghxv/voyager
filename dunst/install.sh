@@ -12,7 +12,7 @@ SRC="$(dirname "$(readlink -f "$0")")"
 # shellcheck source=../lib/common.sh
 source "$SRC/../lib/common.sh"
 
-DIR="$HOME/.config/dunst"
+DIR="$CONFIG_HOME/dunst"
 CONF="$DIR/dunstrc"
 DROPIN="$DIR/dunstrc.d/90-voyager-theme.conf"   # the hook writes the colors here
 HOOK="$THEME_HOOKS/dunst"

@@ -13,7 +13,7 @@ SRC="$(dirname "$(readlink -f "$0")")"
 # shellcheck source=../lib/common.sh
 source "$SRC/../lib/common.sh"
 
-CONF="$HOME/.config/hypr/hyprlock.conf"
+CONF="$CONFIG_HOME/hypr/hyprlock.conf"
 
 parse_option --restore -- "$@"
 require_user

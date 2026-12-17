@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the eww bar: copy this folder to ~/.config/eww and reload eww in place.
+# Install the eww bar: copy this folder to $XDG_CONFIG_HOME/eww and reload eww in place.
 #
 #   ./eww/install.sh
 #
@@ -12,7 +12,7 @@ SRC="$(dirname "$(readlink -f "$0")")"
 # shellcheck source=../lib/common.sh
 source "$SRC/../lib/common.sh"
 
-DEST="$HOME/.config/eww"
+DEST="$CONFIG_HOME/eww"
 
 parse_option -- "$@"
 require_user

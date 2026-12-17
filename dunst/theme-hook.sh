@@ -10,7 +10,7 @@ set -uo pipefail
 
 case "${1:-}" in light|dark) ;; *) echo "usage: theme-hook.sh light|dark" >&2; exit 2 ;; esac
 
-DIR="$HOME/.config/dunst"
+DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dunst"
 src="$DIR/themes/$1.conf"
 [[ -f "$src" ]] || { echo "$src is missing — re-run dunst/install.sh"; exit 1; }
 install -D -m 644 "$src" "$DIR/dunstrc.d/90-voyager-theme.conf" || exit 1
