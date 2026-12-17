@@ -44,7 +44,7 @@ Bind `toggle` to a key, e.g. in `hyprland.lua` (with the full path: `~/.local/bi
 hl.bind("SUPER + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/voyager-theme toggle"))
 ```
 
-The mode is saved in `~/.config/voyager/theme`. Switching runs one small hook per component from `~/.config/voyager/theme.d/`, which the eww and dunst installers put there. If a hook fails, the others still run and the error tells you how to retry it.
+The mode is saved in `~/.local/state/voyager/theme`; scripts should ask `voyager-theme` for it rather than read the file. Switching runs one small hook per component from `~/.local/share/voyager/theme.d/`, which the eww and dunst installers put there. If a hook fails, the others still run and the error tells you how to retry it.
 
 ## How the pieces fit
 
@@ -69,8 +69,8 @@ Installed files follow the [XDG Base Directory spec](https://specifications.free
 | Folder | Variable | What voyager keeps there |
 |---|---|---|
 | `~/.local/bin` | — | `voyager-sky`, `voyager-theme` |
-| `~/.local/share` | `XDG_DATA_HOME` | `voyager/`: the sky data and the lock screen's probe; `systemd/user/`: the wallpaper's two units |
-| `~/.local/state` | `XDG_STATE_HOME` | `voyager/`: the wallpaper, lock screen image and saved view, the bar's log |
+| `~/.local/share` | `XDG_DATA_HOME` | `voyager/`: the sky data, the lock screen's probe and the light/dark hooks; `systemd/user/`: the wallpaper's two units |
+| `~/.local/state` | `XDG_STATE_HOME` | `voyager/`: the wallpaper, lock screen image, saved view and light/dark mode, the bar's log |
 | `~/.config` | `XDG_CONFIG_HOME` | `voyager/stars.json`, which you write; the configs of eww, dunst and hyprlock, where those programs look for them |
 
 A few things are kept in step by hand, because they change rarely:

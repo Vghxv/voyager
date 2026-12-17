@@ -2,8 +2,6 @@
 # shellcheck shell=bash
 
 VOYAGER_LIB="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
-VOYAGER_CONF="$HOME/.config/voyager"          # saved mode + theme hooks
-THEME_HOOKS="$VOYAGER_CONF/theme.d"           # one hook per component
 BIN_DIR="$HOME/.local/bin"                    # XDG's folder for user programs; it has no variable
 THEME_CMD="$BIN_DIR/voyager-theme"
 PLYMOUTH_THEME_DIR=/usr/share/plymouth/themes/voyager
@@ -12,8 +10,9 @@ PLYMOUTH_THEME_DIR=/usr/share/plymouth/themes/voyager
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
-VOYAGER_DATA="$DATA_HOME/voyager"             # installed, read-only: sky/, probe.png
-VOYAGER_STATE="$STATE_HOME/voyager"           # written at run time: wallpaper.png, lock.png, view.json
+VOYAGER_DATA="$DATA_HOME/voyager"             # installed, read-only: sky/, probe.png, theme.d/
+VOYAGER_STATE="$STATE_HOME/voyager"           # written at run time: wallpaper.png, lock.png, view.json, theme
+THEME_HOOKS="$VOYAGER_DATA/theme.d"           # one hook per component
 SYSTEMD_USER="$DATA_HOME/systemd/user"        # units of packages installed in $HOME
 SYSTEMD_OWN="$CONFIG_HOME/systemd/user"       # your own units; they override the ones above
 
@@ -64,11 +63,8 @@ parse_option() {
   exit 1
 }
 
-# read_mode: the saved light/dark mode. Anything but "dark" is light, as in
-# voyager-theme (which keeps its own copy: it runs without this file).
-read_mode() {
-  if [[ "$(cat "$VOYAGER_CONF/theme" 2>/dev/null)" == dark ]]; then echo dark; else echo light; fi
-}
+# read_mode: the saved light/dark mode. Only voyager-theme reads the file it is in.
+read_mode() { "$THEME_CMD"; }
 
 # ---------- dependencies ----------
 # A component's `deps` file has one line per command it calls:
@@ -151,7 +147,7 @@ restore_latest() {
 install_theme_hook() {
   install -D -m 755 "$VOYAGER_LIB/voyager-theme" "$THEME_CMD"
   install -D -m 755 "$2" "$THEME_HOOKS/$1"
-  "$THEME_CMD" apply || yellow "  ! applying the $("$THEME_CMD") mode failed (see above); the files are installed"
+  "$THEME_CMD" apply || yellow "  ! applying the $(read_mode) mode failed (see above); the files are installed"
 }
 
 # ---------- Plymouth ----------

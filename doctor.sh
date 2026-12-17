@@ -42,10 +42,8 @@ fi
 # shared light/dark switch
 if [[ -d "$THEME_HOOKS" ]]; then
   echo "light/dark"
-  mode=$(cat "$VOYAGER_CONF/theme" 2>/dev/null)
-  if [[ "$mode" == light || "$mode" == dark ]]; then pass "saved mode: $mode"
-  else fail "saved mode is '${mode:-missing}' in $VOYAGER_CONF/theme" "${THEME_CMD/#$HOME/\~} light"; fi
   check_same lib/voyager-theme "$THEME_CMD" "re-run ./eww/install.sh or ./dunst/install.sh"
+  if mode=$(read_mode 2>/dev/null); then pass "saved mode: $mode"; fi
   for hook in "$THEME_HOOKS"/*; do
     [[ -e "$hook" ]] || continue
     [[ -x "$hook" ]] || fail "hook ${hook##*/} is not executable" "chmod +x $hook"

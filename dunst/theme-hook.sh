@@ -3,7 +3,7 @@
 #
 #   theme-hook.sh light|dark
 #
-# Installed to ~/.config/voyager/theme.d/dunst. Copies themes/<mode>.conf to
+# Installed to $XDG_DATA_HOME/voyager/theme.d/dunst. Copies themes/<mode>.conf to
 # dunstrc.d/90-voyager-theme.conf, which dunst reads after dunstrc.
 
 set -uo pipefail
