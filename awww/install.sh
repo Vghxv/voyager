@@ -65,7 +65,7 @@ systemctl --user stop "$LISTEN_UNIT" 2>/dev/null || true
 pkill -x voyager-sky 2>/dev/null && sleep 1 || true
 
 require_lfs_files "$SRC"/sky/*.png "$SRC"/sky/figures/*.png
-install -m 755 "$SRC/voyager-sky/target/release/voyager-sky" "$HYPR_VOYAGER/voyager-sky"
+install -D -m 755 "$SRC/voyager-sky/target/release/voyager-sky" "$HYPR_VOYAGER/voyager-sky"
 (cd "$SRC/sky" && find . -type f -exec install -D -m 644 {} "$HYPR_VOYAGER/sky/{}" \;)    # every file, as check.sh checks
 mkdir -p "$(dirname "$SKY_CMD")"
 ln -sfn "$HYPR_VOYAGER/voyager-sky" "$SKY_CMD"

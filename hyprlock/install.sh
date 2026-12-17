@@ -29,7 +29,7 @@ echo "Copied the probe to $HYPR_VOYAGER"
 [[ -s "$HYPR_VOYAGER/lock.png" ]] || yellow "  ! No $HYPR_VOYAGER/lock.png: the background is plain navy"
 
 backup_file "$CONF" "$SRC/hyprlock.conf"
-install -m 644 "$SRC"/hyprlock.conf "$CONF"
+install -D -m 644 "$SRC"/hyprlock.conf "$CONF"
 echo "Installed $CONF"
 
 echo
