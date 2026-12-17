@@ -3,7 +3,7 @@
 
     src/sky/build-sky-data.py                  # -> awww/sky/{constellations.json,field.bin,milkyway.png,probe.png}
     src/sky/build-sky-data.py --seed 42        # different faint background stars
-    src/sky/build-sky-data.py --cache DIR      # where downloads are kept (default ~/.cache/voyager-sky)
+    src/sky/build-sky-data.py --cache DIR      # where downloads are kept (default $XDG_CACHE_HOME/voyager-sky)
 
 Run once; the results are committed. Then src/sky/install-stellarium-figures.py
 makes the figures from the new constellations.json. Voyager's own position

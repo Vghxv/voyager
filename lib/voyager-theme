@@ -6,18 +6,18 @@
 #   voyager-theme light|dark   set it
 #   voyager-theme apply        re-apply the saved mode (the installers run this)
 #
-# Saves the mode to ~/.config/voyager/theme, then runs every hook in
-# ~/.config/voyager/theme.d/ with the mode as its argument. Each component's
+# Saves the mode to $XDG_STATE_HOME/voyager/theme, then runs every hook in
+# $XDG_DATA_HOME/voyager/theme.d/ with the mode as its argument. Each component's
 # installer adds its own hook, so this script knows nothing about eww or dunst.
+# Nothing else reads the file: other scripts run `voyager-theme` to get the mode.
 # A failing hook is reported and the others still run.
 #
 # Docs: README.md#light-and-dark
 
 set -uo pipefail
 
-CONF="$HOME/.config/voyager"
-STATE="$CONF/theme"
-HOOKS="$CONF/theme.d"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/voyager/theme"
+HOOKS="${XDG_DATA_HOME:-$HOME/.local/share}/voyager/theme.d"
 
 current() { [[ $(cat "$STATE" 2>/dev/null) == dark ]] && echo dark || echo light; }
 
@@ -29,7 +29,7 @@ case "${1:-}" in
   *) echo "usage: voyager-theme [toggle|light|dark|apply]" >&2; exit 2 ;;
 esac
 
-mkdir -p "$CONF"
+mkdir -p "${STATE%/*}"
 echo "$mode" > "$STATE"
 
 failed=0

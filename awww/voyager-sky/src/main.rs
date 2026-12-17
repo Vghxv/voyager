@@ -28,6 +28,7 @@ mod data;
 mod figures;
 mod hypr;
 mod instance;
+mod paths;
 mod render;
 mod scene;
 mod view;
@@ -41,21 +42,19 @@ use render::{Gpu, Renderer};
 use scene::{Chip, Geom, Scene};
 use view::View;
 
-/// The sky data: --data, else `sky/` next to the binary (installed), else the repo's
-/// awww/sky (a cargo build in awww/voyager-sky).
+/// The sky data: --data, else the repo's awww/sky (a cargo build in awww/voyager-sky),
+/// else the installed data.
 fn data_dir(arg: Option<&str>) -> PathBuf {
     if let Some(a) = arg {
         return PathBuf::from(a);
     }
     if let Ok(exe) = std::env::current_exe() {
-        let dir = exe.parent().unwrap_or(Path::new("."));
-        for cand in [dir.join("sky"), dir.join("../../../sky")] {
-            if cand.join("constellations.json").exists() {
-                return cand;
-            }
+        let repo = exe.parent().unwrap_or(Path::new(".")).join("../../../sky");
+        if repo.join("constellations.json").exists() {
+            return repo;
         }
     }
-    wallpaper::out_dir().join("sky")
+    paths::data().join("sky")
 }
 
 // --- arguments ---------------------------------------------------------------------------
@@ -131,7 +130,7 @@ fn args() -> Result<Args, String> {
 fn usage() -> &'static str {
     "usage: voyager-sky listen | toggle | run | apply | export [--view RA,DEC[,FOV[,ROLL]]] [--size WxH] [--out FILE] [--no-probe]\n\
      \x20      export --overlay [--cursor X,Y] [--english] [--ecliptic] [--equator] [--figures] [--stars]   preview drag mode: lines and names on\n\
-     \x20      [--data DIR]   sky data folder (default: sky/ next to the binary)\n\
+     \x20      [--data DIR]   sky data folder (default: $XDG_DATA_HOME/voyager/sky)\n\
      listen: hold the left button on empty desktop to start drag mode\n\
      drag mode: drag to turn the sky, scroll to zoom, XYZ ball to orbit or snap to an axis,\n\
      \x20          T turntable/trackball, R level, C lines + names, S asterisms, F figures, E ecliptic, Q equator, L 中/EN, Esc to end"
@@ -185,7 +184,7 @@ fn render_still(cmd: Cmd, a: Args) -> Result<(), String> {
 
     if cmd == Cmd::Apply {
         wallpaper::write(&r, &view, size, true)?;
-        println!("wrote {}/wallpaper.png and lock.png ({}x{})", wallpaper::out_dir().display(), size.0, size.1);
+        println!("wrote {}/wallpaper.png and lock.png ({}x{})", paths::state().display(), size.0, size.1);
     } else if a.overlay {
         let cursor = a.cursor.as_deref().map(parse_cursor).transpose()?;
         let mut sc = Scene::new(r, sky, view);

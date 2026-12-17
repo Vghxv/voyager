@@ -5,7 +5,7 @@
 """Drag mode's constellation figures from Stellarium's modern illustrations.
 
     src/sky/install-stellarium-figures.py           # -> awww/sky/figures/{Name}.png and frames.json
-    src/sky/install-stellarium-figures.py --cache DIR   # where downloads are kept (default ~/.cache/voyager-sky)
+    src/sky/install-stellarium-figures.py --cache DIR   # where downloads are kept (default $XDG_CACHE_HOME/voyager-sky)
 
 Stellarium's modern sky culture (the same one src/sky/build-sky-data.py takes the
 stick figures from) ships a drawing for each constellation by Johan Meuris

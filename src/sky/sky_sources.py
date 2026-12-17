@@ -5,10 +5,11 @@ Standard library only; downloads need curl. Not a script.
 """
 
 import csv
+import os
 import subprocess
 from pathlib import Path
 
-CACHE = Path.home() / ".cache" / "voyager-sky"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "voyager-sky"
 TABLES = Path(__file__).resolve().parent / "tables"
 
 

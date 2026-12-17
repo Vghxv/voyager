@@ -1,19 +1,14 @@
-//! The files voyager-sky keeps in ~/.config/hypr/voyager: the saved view, and the
-//! wallpaper.png / lock.png rendered from it, which awww is then told to show.
+//! The files voyager-sky writes to its state folder (`paths::state`): the saved view, and
+//! the wallpaper.png / lock.png rendered from it, which awww is then told to show.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use crate::data::SkyData;
+use crate::paths;
 use crate::render::{Frame, Renderer};
 use crate::view::{self, radec, Proj, View};
 
 pub const DEFAULT_FOV: f64 = 100.0;
-
-/// ~/.config/hypr/voyager: where the wallpaper, lock image and view live.
-pub fn out_dir() -> PathBuf {
-    let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
-    home.join(".config/hypr/voyager")
-}
 
 /// Centred on Voyager 1.
 pub fn default_view(sky: &SkyData) -> View {
@@ -23,7 +18,7 @@ pub fn default_view(sky: &SkyData) -> View {
 
 /// The saved view, or the default if there is none (or it is unreadable).
 pub fn load_view(sky: &SkyData) -> View {
-    std::fs::read(out_dir().join("view.json"))
+    std::fs::read(paths::state().join("view.json"))
         .ok()
         .and_then(|b| serde_json::from_slice::<View>(&b).ok())
         .map(View::clamped)
@@ -31,7 +26,7 @@ pub fn load_view(sky: &SkyData) -> View {
 }
 
 fn save_view(v: &View) -> Result<(), String> {
-    let path = out_dir().join("view.json");
+    let path = paths::state().join("view.json");
     let json = serde_json::to_string_pretty(v).expect("a View always serialises") + "\n";
     std::fs::write(&path, json).map_err(|e| format!("{}: {e}", path.display()))
 }
@@ -55,7 +50,7 @@ pub fn still_frame(view: &View, (w, h): (u32, u32), probe: bool) -> Frame {
 /// wallpaper.png (probe included) and lock.png (without) for `view`, save the view,
 /// and with `show`, have awww put the wallpaper up.
 pub fn write(r: &Renderer, view: &View, size: (u32, u32), show: bool) -> Result<(), String> {
-    let dir = out_dir();
+    let dir = paths::state();
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     r.export(&still_frame(view, size, true), &dir.join("wallpaper.png"))?;
     r.export(&still_frame(view, size, false), &dir.join("lock.png"))?;

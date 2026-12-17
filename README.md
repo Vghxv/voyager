@@ -9,7 +9,7 @@ A deep-space theme for an Arch + Hyprland desktop: a probe drifting through a st
 | [Plymouth](plymouth/plymouth.md) | Animated disk-unlock screen in the voyager sky: stars warp, blue-shift and signal rings pulse as you type | `sudo ./plymouth/install.sh` | [see docs](plymouth/plymouth.md#remove) |
 | [hyprlock](hyprlock/hyprlock.md) | Lock screen over the same sky as the wallpaper, with ✦ password dots | `./hyprlock/install.sh` (after the wallpaper) | `--restore` |
 | [Wallpaper](awww/awww.md) | The real sky around Voyager 1's true position, with every constellation star at its true brightness and color and the Milky Way; Voyager 2 is drawn at its true position too. In drag mode you turn the sky (lines, names in 中文/English) and set the view you like | `./awww/install.sh` | `--restore` |
-| [eww](eww/eww.md) | Top bar on every monitor: workspaces, clock, wifi, volume, brightness, webcam, battery, tray | `./eww/install.sh` | — (one-way copy) |
+| [eww](eww/eww.md) | Top bar on every monitor: workspaces, clock, wifi, volume, brightness, webcam, battery, tray | `./eww/install.sh` | `--restore` |
 | [dunst](dunst/dunst.md) | Notifications styled like the bar | `./dunst/install.sh` | `--restore` |
 
 The images are stored with [Git LFS](https://git-lfs.com/): install it (`sudo pacman -S git-lfs`, then `git lfs install`) before cloning, or run `git lfs pull` in a clone made without it. The installers stop if an image is still an LFS pointer.
@@ -32,23 +32,23 @@ It changes nothing. For each component it checks the packages, whether the insta
 The bar and the notifications have a light and a dark mode and switch together:
 
 ```bash
-~/.config/scripts/voyager-theme toggle       # flip
-~/.config/scripts/voyager-theme light|dark   # set
-~/.config/scripts/voyager-theme apply        # re-apply the current mode
-~/.config/scripts/voyager-theme              # show the current mode
+~/.local/bin/voyager-theme toggle       # flip
+~/.local/bin/voyager-theme light|dark   # set
+~/.local/bin/voyager-theme apply        # re-apply the current mode
+~/.local/bin/voyager-theme              # show the current mode
 ```
 
-Bind `toggle` to a key, e.g. in `hyprland.lua`:
+Bind `toggle` to a key, e.g. in `hyprland.lua` (with the full path: `~/.local/bin` is often not on Hyprland's `PATH`):
 
 ```lua
-hl.bind("SUPER + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/scripts/voyager-theme toggle"))
+hl.bind("SUPER + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/voyager-theme toggle"))
 ```
 
-The mode is saved in `~/.config/voyager/theme`. Switching runs one small hook per component from `~/.config/voyager/theme.d/`, which the eww and dunst installers put there. If a hook fails, the others still run and the error tells you how to retry it.
+The mode is saved in `~/.local/state/voyager/theme`; scripts should ask `voyager-theme` for it rather than read the file. Switching runs one small hook per component from `~/.local/share/voyager/theme.d/`, which the eww and dunst installers put there. If a hook fails, the others still run and the error tells you how to retry it.
 
 ## How the pieces fit
 
-The components share a look and work on their own, with one link: the lock screen shows the wallpaper's sky. Each time voyager-sky sets the wallpaper (install, `voyager-sky apply`, leaving drag mode) it also writes `~/.config/hypr/voyager/lock.png`, the same view without the small probe, and hyprlock uses that as its background. Without the wallpaper, the lock screen is plain navy.
+The components share a look and work on their own, with one link: the lock screen shows the wallpaper's sky. Each time voyager-sky sets the wallpaper (install, `voyager-sky apply`, leaving drag mode) it also writes `~/.local/state/voyager/lock.png`, the same view without the small probe, and hyprlock uses that as its background. Without the wallpaper, the lock screen is plain navy.
 
 Each folder holds its files, an `install.sh`, a `check.sh` (used by `doctor.sh`) and a `deps` file listing the commands it needs.
 
@@ -63,6 +63,16 @@ src/         the Plymouth generators; art/ the SVG artwork, sky/ the scripts tha
 docs/        preview.gif, recorded by src/gen-plymouth-preview.py
 doctor.sh    runs every check.sh
 ```
+
+Installed files follow the [XDG Base Directory spec](https://specifications.freedesktop.org/basedir-spec/latest/). The docs write the default folders; if you set an `XDG_*_HOME` variable, voyager uses that instead.
+
+| Folder | Variable | What voyager keeps there |
+|---|---|---|
+| `~/.local/bin` | — | `voyager-sky`, `voyager-theme` |
+| `~/.local/share` | `XDG_DATA_HOME` | `voyager/`: the sky data, the lock screen's probe and the light/dark hooks; `systemd/user/`: the wallpaper's two units |
+| `~/.local/state` | `XDG_STATE_HOME` | `voyager/`: the wallpaper, lock screen image, saved view and light/dark mode, the bar's log |
+| `~/.cache` | `XDG_CACHE_HOME` | `voyager-sky/`: downloads, only if you rebuild the sky data |
+| `~/.config` | `XDG_CONFIG_HOME` | `voyager/stars.json`, which you write; the configs of eww, dunst and hyprlock, where those programs look for them |
 
 A few things are kept in step by hand, because they change rarely:
 

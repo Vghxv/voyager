@@ -35,6 +35,6 @@ Start with `./doctor.sh dunst`.
 | Symptom | Do this |
 |---|---|
 | Notifications look like plain dunst | `./dunst/install.sh` |
-| Wrong colors for the current mode | `~/.config/scripts/voyager-theme apply` |
+| Wrong colors for the current mode | `~/.local/bin/voyager-theme apply` |
 | No notifications at all | `pkill -x dunst`, then `notify-send test`: dunst restarts on its own |
 | Notifications hide behind or overlap your bar | raise the `50` in `offset` in `dunstrc` |

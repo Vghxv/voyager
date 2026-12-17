@@ -3,7 +3,7 @@
 #
 #   theme-hook.sh light|dark
 #
-# Installed to ~/.config/voyager/theme.d/eww. Only sets the `theme` variable;
+# Installed to $XDG_DATA_HOME/voyager/theme.d/eww. Only sets the `theme` variable;
 # eww.scss holds both palettes, so nothing reloads. A daemon that is not
 # running gets the saved mode from bars.sh when it starts.
 

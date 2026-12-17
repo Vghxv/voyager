@@ -28,15 +28,16 @@ sudo pacman -S awww rust
 The installer:
 
 - builds `voyager-sky` (a small Rust program; the first build takes a few minutes)
-- installs it with the sky data to `~/.config/hypr/voyager/` and links it as `~/.config/scripts/voyager-sky`
+- installs it as `~/.local/bin/voyager-sky`, with the sky data in `~/.local/share/voyager/sky/`
 - renders the wallpaper at your largest monitor's size
+- installs both systemd units to `~/.local/share/systemd/user/`; an `awww.service` of your own in `~/.config/systemd/user/` would override voyager's, so it is backed up and moved aside
 - enables `voyager-sky.service`, which runs `voyager-sky listen` for drag mode
 
 The first time, Voyager 1 is in the middle. After that, re-running the installer keeps the view you chose. awww is the only wallpaper daemon voyager uses. You do not need hyprpaper, and the installer leaves it alone.
 
 ## Drag mode
 
-**Hold the left button on empty desktop** for about 0.4 s, without moving, and drag mode opens with the sky already in your hand: keep holding and drag. This needs `voyager-sky listen` running. The installer runs it as a second systemd user service, `voyager-sky.service`, which starts with your graphical session (after awww) and is restarted each time you re-run the installer, so the new binary takes over. You don't add anything to `hyprland.lua`; if it still starts `voyager-sky listen` from an older setup, remove that line (the installer warns about it), or the two race at login and one exits with "already listening".
+**Hold the left button on empty desktop** for about 0.4 s, without moving, and drag mode opens with the sky already in your hand: keep holding and drag. This needs `voyager-sky listen` running. The installer runs it as a second systemd user service, `voyager-sky.service`, which starts with your graphical session (after awww) and is restarted each time you re-run the installer, so the new binary takes over. You don't add anything to `hyprland.lua`; if it still starts `voyager-sky listen` from an older setup, remove that line (`./doctor.sh awww` finds it), or the two race at login and one exits with "already listening".
 
 `listen` puts an invisible surface under your windows on every monitor. It only gets clicks where no window covers the desktop, so holding the button over a window, or a quick click on the desktop, does nothing. While waiting it uses about 6 MB of memory and no CPU.
 
@@ -81,6 +82,8 @@ Drag mode takes the keyboard only while the cursor is on the sky (empty desktop)
 
 ## Commands
 
+`voyager-sky` is in `~/.local/bin`. If your shell does not find it, add that folder to your `PATH` or type the full path; keybinds need the full path.
+
 ```bash
 voyager-sky listen                       # wait for a long-press on empty desktop, then drag mode
 voyager-sky toggle                       # start drag mode, or end it and set the wallpaper
@@ -96,11 +99,11 @@ voyager-sky export --overlay --stars --view 279,39,100 --out summer.png # ... wi
 voyager-sky export --overlay --figures --view 83,2,90 --out orion.png # ... with the figure under the cursor (Orion)
 ```
 
-`export` and `apply` render at your largest monitor's size unless you pass `--size WxH`. Every command takes `--data DIR` to read the sky data from somewhere other than `~/.config/hypr/voyager/sky`.
+`export` and `apply` render at your largest monitor's size unless you pass `--size WxH`. Every command takes `--data DIR` to read the sky data from somewhere other than `~/.local/share/voyager/sky`.
 
-The saved view is in `~/.config/hypr/voyager/view.json` (`ra`, `dec`, `fov`, and `roll`, the tilt in degrees; 0 is north up). Delete it and run `voyager-sky apply` to put Voyager 1 back in the middle.
+The saved view is in `~/.local/state/voyager/view.json`, next to `wallpaper.png` and `lock.png` (`ra`, `dec`, `fov`, and `roll`, the tilt in degrees; 0 is north up). Delete it and run `voyager-sky apply` to put Voyager 1 back in the middle.
 
-**How the stars glow.** `~/.config/hypr/voyager/stars.json` sets the look of the constellation stars, for example `{"style": "photo", "glow": 1.0}`:
+**How the stars glow.** `~/.config/voyager/stars.json` sets the look of the constellation stars, for example `{"style": "photo", "glow": 1.0}`:
 
 | `style` | Look |
 |---|---|
@@ -159,7 +162,7 @@ Start with `./doctor.sh awww`.
 | Wallpaper looks soft on a new, bigger monitor | `voyager-sky apply` |
 | Holding the button on the desktop does nothing | is it running? `systemctl --user status voyager-sky`; why not: `journalctl --user -u voyager-sky -n 20`; restart it: `systemctl --user restart voyager-sky` |
 | "already listening" | another `listen` is running beside the service, often one started from `hyprland.lua`: remove that line, then `pkill -x voyager-sky; systemctl --user restart voyager-sky` |
-| The keybind does nothing | run `~/.config/scripts/voyager-sky toggle` in a terminal to see the error |
+| The keybind does nothing | run `~/.local/bin/voyager-sky toggle` in a terminal to see the error |
 | "drag mode is already on" | end it with `voyager-sky toggle`; a stuck one: `pkill -x voyager-sky` |
 | Drag mode's keys don't work | move the cursor onto the empty desktop, or click the sky once |
 | "no Vulkan GPU found" | install your GPU's Vulkan driver: `vulkan-intel`, `vulkan-radeon` or `nvidia-utils` |

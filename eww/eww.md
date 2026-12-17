@@ -13,7 +13,9 @@ A click outside the power menu or volume popup closes it.
 ./eww/install.sh
 ```
 
-`eww` must be on `PATH`, Hyprland's included (AUR: `eww`, or build it). The installer lists any other packages the bar needs and copies everything to `~/.config/eww`. Running it again overwrites voyager's files there, leaves your other files alone and reloads a running bar. There is no undo: edit the files in this repo, not in `~/.config/eww`, and re-run the installer.
+`eww` must be on `PATH`, Hyprland's included (AUR: `eww`, or build it). The installer lists any other packages the bar needs and copies everything to `~/.config/eww`. An eww config of your own is first moved, as a whole, to `~/.config/eww.bak-<date>`. Running the installer again overwrites voyager's files without a backup, leaves other files there alone and reloads a running bar, so edit the bar in this repo, not in `~/.config/eww`.
+
+`./eww/install.sh --restore` removes the bar and puts your own config back. If you had none, it only removes the bar.
 
 ## Start
 
@@ -27,7 +29,8 @@ A click outside the power menu or volume popup closes it.
 To start it at login and follow monitors being plugged in or out, add `bars.sh watch`:
 
 ```lua
-hl.exec_cmd(os.getenv("HOME") .. "/.config/eww/scripts/bars.sh watch")   -- hyprland.lua, in hyprland.start
+local config = os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config"   -- hyprland.lua
+hl.exec_cmd(config .. "/eww/scripts/bars.sh watch")                              -- in hyprland.start
 ```
 
 Use `bars.sh` rather than `eww open bar`: each bar needs to be told its monitor.
@@ -82,4 +85,4 @@ Start with `./doctor.sh eww`. Every bar script writes the reason it cannot work 
 | A cell is empty (workspaces, volume, brightness) | `eww.log`: it names the missing package or device |
 | Bar looks wrong after a `git pull` | `./eww/install.sh` |
 | Webcam button does nothing | add the sudoers rule above |
-| Light/dark switch does not change the bar | `~/.config/scripts/voyager-theme apply` shows the error |
+| Light/dark switch does not change the bar | `~/.local/bin/voyager-theme apply` shows the error |

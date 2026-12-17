@@ -2,12 +2,19 @@
 # shellcheck shell=bash
 
 VOYAGER_LIB="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
-VOYAGER_CONF="$HOME/.config/voyager"          # saved mode + theme hooks
-THEME_HOOKS="$VOYAGER_CONF/theme.d"           # one hook per component
-THEME_CMD="$HOME/.config/scripts/voyager-theme"
-HYPR_VOYAGER="$HOME/.config/hypr/voyager"     # shared by awww and hyprlock
-SYSTEMD_USER="$HOME/.config/systemd/user"
+BIN_DIR="$HOME/.local/bin"                    # XDG's folder for user programs; it has no variable
+THEME_CMD="$BIN_DIR/voyager-theme"
 PLYMOUTH_THEME_DIR=/usr/share/plymouth/themes/voyager
+
+# XDG base directories, with the spec's defaults
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+VOYAGER_DATA="$DATA_HOME/voyager"             # installed, read-only: sky/, probe.png, theme.d/
+VOYAGER_STATE="$STATE_HOME/voyager"           # written at run time: wallpaper.png, lock.png, view.json, theme
+THEME_HOOKS="$VOYAGER_DATA/theme.d"           # one hook per component
+SYSTEMD_USER="$DATA_HOME/systemd/user"        # units of packages installed in $HOME
+SYSTEMD_OWN="$CONFIG_HOME/systemd/user"       # your own units; they override the ones above
 
 # Colours only on a terminal, and never with NO_COLOR set.
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
@@ -56,11 +63,8 @@ parse_option() {
   exit 1
 }
 
-# read_mode: the saved light/dark mode. Anything but "dark" is light, as in
-# voyager-theme (which keeps its own copy: it runs without this file).
-read_mode() {
-  if [[ "$(cat "$VOYAGER_CONF/theme" 2>/dev/null)" == dark ]]; then echo dark; else echo light; fi
-}
+# read_mode: the saved light/dark mode. Only voyager-theme reads the file it is in.
+read_mode() { "$THEME_CMD"; }
 
 # ---------- dependencies ----------
 # A component's `deps` file has one line per command it calls:
@@ -122,6 +126,15 @@ backup_file() {
   green "  backed up $target -> $bak"
 }
 
+# backup_dir <dir>: move a folder that is not voyager's to <dir>.bak-YYYYmmdd-HHMMSS,
+# so that none of its files mix with voyager's. The caller checks whose it is.
+backup_dir() {
+  local bak
+  bak="$1.bak-$(date +%Y%m%d-%H%M%S)"
+  mv "$1" "$bak"
+  green "  moved $1 -> $bak"
+}
+
 # latest_backup <target>: print the newest <target>.bak-* (names sort by date), if any.
 latest_backup() {
   local baks
@@ -129,11 +142,12 @@ latest_backup() {
   [[ -e "${baks[0]}" ]] && echo "${baks[-1]}"
 }
 
-# restore_latest <target>: put the newest <target>.bak-* back.
+# restore_latest <target>: put the newest <target>.bak-* back (a folder only if
+# <target> is gone, else it would land inside it).
 restore_latest() {
   local target="$1" last
   last="$(latest_backup "$target")" || { red "No backup found ($target.bak-*)."; return 1; }
-  cp -p "$last" "$target"
+  cp -a "$last" "$target"
   green "Restored $last -> $target"
 }
 
@@ -143,7 +157,7 @@ restore_latest() {
 install_theme_hook() {
   install -D -m 755 "$VOYAGER_LIB/voyager-theme" "$THEME_CMD"
   install -D -m 755 "$2" "$THEME_HOOKS/$1"
-  "$THEME_CMD" apply || yellow "  ! applying the $("$THEME_CMD") mode failed (see above); the files are installed"
+  "$THEME_CMD" apply || yellow "  ! applying the $(read_mode) mode failed (see above); the files are installed"
 }
 
 # ---------- Plymouth ----------

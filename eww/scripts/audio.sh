@@ -5,7 +5,7 @@
 #   audio.sh sink     speaker
 #   audio.sh source   microphone
 #
-# Needs: pactl (libpulse). Errors go to ~/.local/state/voyager/eww.log.
+# Needs: pactl (libpulse). Errors go to $EWW_LOG (lib.sh).
 
 source "$(dirname "$0")/lib.sh"
 export LC_ALL=C   # pactl's messages are translated; parse the English ones

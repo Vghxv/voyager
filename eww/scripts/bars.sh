@@ -36,12 +36,11 @@ start_daemon() {
 
 # Start eww if it is not running (a lone `eww open` would start one that logs
 # nowhere), then set the light/dark mode before any bar opens (see `theme` in
-# var.yuck). Same rule as voyager-theme: anything but "dark" is light.
+# var.yuck). voyager-theme knows the mode; eww/install.sh installs it.
 ensure_daemon() {
   local mode
   eww_running || start_daemon
-  mode=$(cat "$HOME/.config/voyager/theme" 2>/dev/null)
-  [[ "$mode" == dark ]] || mode=light
+  mode=$("$HOME/.local/bin/voyager-theme") || die "voyager-theme does not run — run ./eww/install.sh"
   [[ "$(eww get theme 2>/dev/null)" == "$mode" ]] || eww update theme="$mode"
 }
 
