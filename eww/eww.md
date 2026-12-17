@@ -82,4 +82,4 @@ Start with `./doctor.sh eww`. Every bar script writes the reason it cannot work 
 | A cell is empty (workspaces, volume, brightness) | `eww.log`: it names the missing package or device |
 | Bar looks wrong after a `git pull` | `./eww/install.sh` |
 | Webcam button does nothing | add the sudoers rule above |
-| Light/dark switch does not change the bar | `~/.config/scripts/voyager-theme apply` shows the error |
+| Light/dark switch does not change the bar | `~/.local/bin/voyager-theme apply` shows the error |

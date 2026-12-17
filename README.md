@@ -32,16 +32,16 @@ It changes nothing. For each component it checks the packages, whether the insta
 The bar and the notifications have a light and a dark mode and switch together:
 
 ```bash
-~/.config/scripts/voyager-theme toggle       # flip
-~/.config/scripts/voyager-theme light|dark   # set
-~/.config/scripts/voyager-theme apply        # re-apply the current mode
-~/.config/scripts/voyager-theme              # show the current mode
+~/.local/bin/voyager-theme toggle       # flip
+~/.local/bin/voyager-theme light|dark   # set
+~/.local/bin/voyager-theme apply        # re-apply the current mode
+~/.local/bin/voyager-theme              # show the current mode
 ```
 
-Bind `toggle` to a key, e.g. in `hyprland.lua`:
+Bind `toggle` to a key, e.g. in `hyprland.lua` (with the full path: `~/.local/bin` is often not on Hyprland's `PATH`):
 
 ```lua
-hl.bind("SUPER + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/scripts/voyager-theme toggle"))
+hl.bind("SUPER + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/voyager-theme toggle"))
 ```
 
 The mode is saved in `~/.config/voyager/theme`. Switching runs one small hook per component from `~/.config/voyager/theme.d/`, which the eww and dunst installers put there. If a hook fails, the others still run and the error tells you how to retry it.

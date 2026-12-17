@@ -4,7 +4,8 @@
 VOYAGER_LIB="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 VOYAGER_CONF="$HOME/.config/voyager"          # saved mode + theme hooks
 THEME_HOOKS="$VOYAGER_CONF/theme.d"           # one hook per component
-THEME_CMD="$HOME/.config/scripts/voyager-theme"
+BIN_DIR="$HOME/.local/bin"                    # XDG's folder for user programs; it has no variable
+THEME_CMD="$BIN_DIR/voyager-theme"
 HYPR_VOYAGER="$HOME/.config/hypr/voyager"     # shared by awww and hyprlock
 SYSTEMD_USER="$HOME/.config/systemd/user"
 PLYMOUTH_THEME_DIR=/usr/share/plymouth/themes/voyager

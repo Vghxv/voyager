@@ -20,7 +20,7 @@ UNIT=awww.service
 UNIT_FILE="$SYSTEMD_USER/$UNIT"
 LISTEN_UNIT=voyager-sky.service
 LISTEN_FILE="$SYSTEMD_USER/$LISTEN_UNIT"
-SKY_CMD="$HOME/.config/scripts/voyager-sky"
+SKY_CMD="$BIN_DIR/voyager-sky"
 HYPR_CONF="$HOME/.config/hypr/hyprland.lua"
 
 restore() {

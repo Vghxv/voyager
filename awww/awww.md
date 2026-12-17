@@ -28,7 +28,7 @@ sudo pacman -S awww rust
 The installer:
 
 - builds `voyager-sky` (a small Rust program; the first build takes a few minutes)
-- installs it with the sky data to `~/.config/hypr/voyager/` and links it as `~/.config/scripts/voyager-sky`
+- installs it with the sky data to `~/.config/hypr/voyager/` and links it as `~/.local/bin/voyager-sky`
 - renders the wallpaper at your largest monitor's size
 - enables `voyager-sky.service`, which runs `voyager-sky listen` for drag mode
 
@@ -80,6 +80,8 @@ Drag mode takes the keyboard only while the cursor is on the sky (empty desktop)
 **Cost.** Drag mode draws frames only while something moves: a drag, a fade, a snap, the zodiac tour, or the flickering lines while they're on. The flicker is slow, so when it is all that moves it is drawn at 12 frames a second instead of every frame. It sets up the GPU when it opens and frees it when you leave the mode, so `listen` holds no GPU memory while it waits. Figures are decoded on a thread of their own and the last eight are kept, so moving between neighbouring constellations doesn't hold up a frame. The wallpaper itself is a still image, so it uses nothing once shown.
 
 ## Commands
+
+`voyager-sky` is in `~/.local/bin`. If your shell does not find it, add that folder to your `PATH` or type the full path; keybinds need the full path.
 
 ```bash
 voyager-sky listen                       # wait for a long-press on empty desktop, then drag mode
@@ -159,7 +161,7 @@ Start with `./doctor.sh awww`.
 | Wallpaper looks soft on a new, bigger monitor | `voyager-sky apply` |
 | Holding the button on the desktop does nothing | is it running? `systemctl --user status voyager-sky`; why not: `journalctl --user -u voyager-sky -n 20`; restart it: `systemctl --user restart voyager-sky` |
 | "already listening" | another `listen` is running beside the service, often one started from `hyprland.lua`: remove that line, then `pkill -x voyager-sky; systemctl --user restart voyager-sky` |
-| The keybind does nothing | run `~/.config/scripts/voyager-sky toggle` in a terminal to see the error |
+| The keybind does nothing | run `~/.local/bin/voyager-sky toggle` in a terminal to see the error |
 | "drag mode is already on" | end it with `voyager-sky toggle`; a stuck one: `pkill -x voyager-sky` |
 | Drag mode's keys don't work | move the cursor onto the empty desktop, or click the sky once |
 | "no Vulkan GPU found" | install your GPU's Vulkan driver: `vulkan-intel`, `vulkan-radeon` or `nvidia-utils` |

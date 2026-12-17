@@ -20,8 +20,8 @@ check_files "sky data" "$FIX" "$SRC/sky" "$HYPR_VOYAGER/sky" "${sky_files[@]}"
 
 if [[ -x "$SKY" ]] && "$SKY" --version >/dev/null 2>&1; then pass "voyager-sky runs ($("$SKY" --version))"
 else fail "voyager-sky is missing or does not run" "$FIX"; fi
-if [[ "$(readlink -f "$HOME/.config/scripts/voyager-sky")" == "$(readlink -f "$SKY")" ]]; then pass "~/.config/scripts/voyager-sky points at it"
-else fail "~/.config/scripts/voyager-sky is missing" "$FIX"; fi
+if [[ "$(readlink -f "$BIN_DIR/voyager-sky")" == "$(readlink -f "$SKY")" ]]; then pass "~/.local/bin/voyager-sky points at it"
+else fail "~/.local/bin/voyager-sky is missing" "$FIX"; fi
 
 missing=()
 for f in wallpaper.png lock.png view.json; do [[ -s "$HYPR_VOYAGER/$f" ]] || missing+=("$f"); done
