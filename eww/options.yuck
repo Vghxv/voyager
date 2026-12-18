@@ -1,0 +1,2 @@
+; Written by ./eww/install.sh: --no-camera sets this to false, --camera to true.
+(defvar camera_button true)

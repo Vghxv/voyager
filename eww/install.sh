@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Install the eww bar: copy this folder to $XDG_CONFIG_HOME/eww and reload eww in place.
 #
-#   ./eww/install.sh            install / update (moves an eww config of your own aside)
-#   ./eww/install.sh --restore  remove voyager's bar and put that config back
+#   ./eww/install.sh              install / update (moves an eww config of your own aside)
+#   ./eww/install.sh --no-camera  the same, without the webcam button; later updates keep it out
+#   ./eww/install.sh --camera     the same, with the webcam button back (the default)
+#   ./eww/install.sh --restore    remove voyager's bar and put that config back
 #
 # Edit the bar in this repo: an update overwrites voyager's files without a backup.
 # Docs: eww/eww.md
@@ -61,7 +63,7 @@ restore() {
   echo "Remove any bars.sh or popup.sh lines from hyprland.lua by hand."
 }
 
-parse_option --restore -- "$@"
+parse_option --camera --no-camera --restore -- "$@"
 require_user
 if [[ "$OPT" == --restore ]]; then restore; exit; fi
 
@@ -69,14 +71,25 @@ command -v eww >/dev/null || { red "eww is not on PATH. Install it (AUR: eww) an
 check_deps "$SRC/deps"
 
 require_lfs_files "$SRC"/icons/*/*.png
+# the webcam button: the option given, else what the installed bar has, else on
+case "$OPT" in
+  --camera)    camera=on ;;
+  --no-camera) camera=off ;;
+  *) if is_voyager && grep -qF '(defvar camera_button false)' "$DEST/options.yuck" 2>/dev/null; then camera=off; else camera=on; fi ;;
+esac
 if [[ -n "$(ls -A "$DEST" 2>/dev/null)" ]] && ! is_voyager; then backup_dir "$DEST"; fi
 install -d "$DEST/scripts" "$DEST/assets/light" "$DEST/assets/dark"
 install -m 644 "$SRC"/*.yuck "$SRC"/eww.scss "$DEST"/
+if [[ $camera == off ]]; then
+  sed -i 's/(defvar camera_button true)/(defvar camera_button false)/' "$DEST/options.yuck"
+fi
 install -m 755 "$SRC"/scripts/*.sh "$DEST/scripts"/
 install -m 644 "$SRC"/icons/light/*.png "$DEST/assets/light"/
 install -m 644 "$SRC"/icons/dark/*.png "$DEST/assets/dark"/
 install_theme_hook eww "$SRC/theme-hook.sh"
 echo "Installed the bar to $DEST ($(read_mode) mode)"
+if [[ $camera == on ]]; then echo "Webcam button: on (leave it out: ./eww/install.sh --no-camera)"
+else echo "Webcam button: off (put it back: ./eww/install.sh --camera)"; fi
 
 if eww ping >/dev/null 2>&1; then
   reload || { red "The bar did not reload: fix the error above, then run this again."; exit 1; }

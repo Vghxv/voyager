@@ -25,8 +25,16 @@ if command -v pactl >/dev/null; then
 fi
 
 cd "$SRC" || exit 1
-files=(*.yuck eww.scss scripts/*.sh)
+files=()
+for f in *.yuck eww.scss scripts/*.sh; do [[ $f == options.yuck ]] || files+=("$f"); done
 check_files "config and scripts" "$FIX" "$SRC" "$DEST" "${files[@]}"
+# options.yuck holds the installer's choices, so it matches the repo once they are set back
+if sed 's/(defvar camera_button false)/(defvar camera_button true)/' "$DEST/options.yuck" 2>/dev/null | cmp -s - "$SRC/options.yuck"; then
+  if grep -qF '(defvar camera_button false)' "$DEST/options.yuck"; then pass "webcam button: off (./eww/install.sh --camera adds it)"
+  else pass "webcam button: on (./eww/install.sh --no-camera leaves it out)"; fi
+else
+  fail "options.yuck: missing or changed" "$FIX"
+fi
 cd "$SRC/icons" || exit 1
 check_files "icons" "$FIX" "$SRC/icons" "$DEST/assets" light/*.png dark/*.png
 check_same "$SRC/theme-hook.sh" "$THEME_HOOKS/eww" "$FIX"
