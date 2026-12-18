@@ -3,7 +3,7 @@
 A top bar on every monitor, styled as a HUD: square cells, monospace text, a thin indigo frame. Teal means "ok" (wifi connected, charging, camera on), amber means a half-empty battery, red means low battery or no wifi. It has a [light and a dark mode](../README.md#light-and-dark).
 
 - **Left:** power menu, clock, date, workspaces. Click a workspace to switch to it; each bar highlights the workspace on its own monitor.
-- **Right:** wifi, volume slider, [volume button](#volume), brightness, [webcam on/off](#webcam) (optional), battery (hover for time left), system tray.
+- **Right:** wifi, volume slider, [volume button](#volume), brightness, [webcam on/off](#webcam) (optional), battery (hover for time left), system tray (wifi and bluetooth menus come from `nm-applet` and `blueman-applet`, which start at login on their own).
 
 A click outside the power menu or volume popup closes it.
 
