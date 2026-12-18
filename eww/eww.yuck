@@ -1,3 +1,4 @@
+(include "options.yuck")
 (include "var.yuck")
 (include "utils.yuck")
 (include "sound.yuck")
@@ -118,7 +119,7 @@
     (cell :width 100 (w_sound :class "sound"))
     (cell :width 40 (w_volctl :class "element" :monitor monitor))
     (cell :width 80 (w_brightness :class "element"))
-    (cell :width 40 (w_camera))
+    (box :visible camera_button (cell :width 40 (w_camera)))
     (box
       :width 80
       :visible {battery.name != ""}

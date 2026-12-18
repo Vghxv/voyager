@@ -3,7 +3,7 @@
 A top bar on every monitor, styled as a HUD: square cells, monospace text, a thin indigo frame. Teal means "ok" (wifi connected, charging, camera on), amber means a half-empty battery, red means low battery or no wifi. It has a [light and a dark mode](../README.md#light-and-dark).
 
 - **Left:** power menu, clock, date, workspaces. Click a workspace to switch to it; each bar highlights the workspace on its own monitor.
-- **Right:** wifi, volume slider, [volume button](#volume), brightness, webcam on/off, battery (hover for time left), system tray.
+- **Right:** wifi, volume slider, [volume button](#volume), brightness, [webcam on/off](#webcam) (optional), battery (hover for time left), system tray.
 
 A click outside the power menu or volume popup closes it.
 
@@ -14,6 +14,8 @@ A click outside the power menu or volume popup closes it.
 ```
 
 `eww` must be on `PATH`, Hyprland's included (AUR: `eww`, or build it). The installer lists any other packages the bar needs and copies everything to `~/.config/eww`. An eww config of your own is first moved, as a whole, to `~/.config/eww.bak-<date>`. Running the installer again overwrites voyager's files without a backup, leaves other files there alone and reloads a running bar, so edit the bar in this repo, not in `~/.config/eww`.
+
+`./eww/install.sh --no-camera` installs the bar without the webcam button. Later runs keep it out until you run `./eww/install.sh --camera`.
 
 `./eww/install.sh --restore` removes the bar and puts your own config back. If you had none, it only removes the bar.
 
@@ -48,6 +50,8 @@ Nothing needs editing per machine.
 - **Webcam:** the first USB camera.
 
 ## Webcam
+
+Leave the button out with `./eww/install.sh --no-camera`; then nothing below is needed.
 
 The webcam button turns the camera off by disconnecting its USB device, which needs root. Allow exactly that without a password (`sudo visudo -f /etc/sudoers.d/webcam`):
 
