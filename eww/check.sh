@@ -17,6 +17,13 @@ if command -v eww >/dev/null; then pass "eww is on PATH"
 else fail "eww not found" "install eww (AUR) and put it on PATH"; fi
 check_deps_report "$SRC/deps" "bar"
 
+# pactl on PATH is not enough: the volume and mic cells need a sound server that answers.
+if command -v pactl >/dev/null; then
+  if timeout 3 pactl info >/dev/null 2>&1; then pass "the sound server answers pactl"
+  else fail "the sound server does not answer pactl: the volume and mic cells stay empty" \
+    "sudo pacman -S --needed pipewire-pulse && systemctl --user enable --now pipewire-pulse.socket"; fi
+fi
+
 cd "$SRC" || exit 1
 files=(*.yuck eww.scss scripts/*.sh)
 check_files "config and scripts" "$FIX" "$SRC" "$DEST" "${files[@]}"

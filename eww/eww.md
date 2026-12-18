@@ -83,6 +83,7 @@ Start with `./doctor.sh eww`. Every bar script writes the reason it cannot work 
 | No bar at all | `~/.config/eww/scripts/bars.sh`, then read its error, or `eww.log` |
 | Bar on one monitor only | `bars.sh` again; for hotplug, start it with `bars.sh watch` |
 | A cell is empty (workspaces, volume, brightness) | `eww.log`: it names the missing package or device |
+| Volume and mic cells are empty, and `eww.log` repeats "Connection refused" | the sound server is not running: `./doctor.sh eww` gives the command that starts it |
 | Bar looks wrong after a `git pull` | `./eww/install.sh` |
 | Webcam button does nothing | add the sudoers rule above |
 | Light/dark switch does not change the bar | `~/.local/bin/voyager-theme apply` shows the error |
