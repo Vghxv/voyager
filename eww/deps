@@ -7,4 +7,6 @@ pactl         libpulse
 wpctl         wireplumber
 pavucontrol   pavucontrol
 nmcli|iw      iw
+nm-applet     network-manager-applet
+blueman-applet  blueman
 font:GeistMono Nerd Font|font:JetBrains Mono  otf-geist-mono-nerd
