@@ -51,7 +51,6 @@
         :min 0
         :max 101
         :scroll-amount volume_scroll_amount
-        :marks "true"
         :orientation "v"
         :flipped true
         :draw-value true
