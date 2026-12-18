@@ -1,4 +1,5 @@
-# command[|alternative]  package  [required]   — read by install.sh and check.sh
+# command[|alternative]  package  [required]   — read by install.sh and check.sh; font:Family for a font
 awww-daemon   awww       required
 cargo         rust       required
 hyprctl       hyprland   required
+font:Noto Sans CJK TC  noto-fonts-cjk

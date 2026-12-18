@@ -1,4 +1,4 @@
-# command[|alternative]  package  [required]   — read by install.sh and check.sh
+# command[|alternative]  package  [required]   — read by install.sh and check.sh; font:Family for a font
 hyprctl       hyprland
 jq            jq
 socat         socat
@@ -7,3 +7,4 @@ pactl         libpulse
 wpctl         wireplumber
 pavucontrol   pavucontrol
 nmcli|iw      iw
+font:GeistMono Nerd Font|font:JetBrains Mono  otf-geist-mono-nerd

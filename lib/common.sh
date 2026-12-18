@@ -67,19 +67,26 @@ parse_option() {
 read_mode() { "$THEME_CMD"; }
 
 # ---------- dependencies ----------
-# A component's `deps` file has one line per command it calls:
+# A component's `deps` file has one line per command it calls or font it shows:
 #   command[|alternative] package [required]
-# e.g. "nmcli|iw iw" is satisfied by either command.
+# e.g. "nmcli|iw iw" is satisfied by either command. A font is written font:Family
+# (spaces allowed) and found with fc-list, e.g. "font:DejaVu Sans ttf-dejavu".
 
 # missing_deps <deps file>: print "package" or "package required" per missing line.
 missing_deps() {
-  local cmds pkg req alt alts found
-  while read -r cmds pkg req; do
-    [[ -z "$cmds" || "$cmds" == \#* ]] && continue
-    IFS='|' read -ra alts <<<"$cmds"
+  local line words pkg req alt alts found
+  while IFS= read -r line; do
+    read -ra words <<<"$line"
+    (( ${#words[@]} )) && [[ "${words[0]}" != \#* ]] || continue
+    req=""
+    if [[ "${words[-1]}" == required ]]; then req=required; unset 'words[-1]'; fi
+    pkg="${words[-1]}"; unset 'words[-1]'
+    IFS='|' read -ra alts <<<"${words[*]}"   # what is left: the alternatives, font names with their spaces
     found=0
     for alt in "${alts[@]}"; do
-      if command -v "$alt" >/dev/null; then found=1; break; fi
+      if [[ "$alt" == font:* ]]; then fc-list -q "${alt#font:}" && found=1
+      else command -v "$alt" >/dev/null && found=1; fi
+      (( found )) && break
     done
     (( found )) || echo "$pkg${req:+ $req}"
   done < "$1"
