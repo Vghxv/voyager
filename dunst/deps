@@ -1,3 +1,4 @@
-# command[|alternative]  package  [required]   — read by install.sh and check.sh
+# command[|alternative]  package  [required]   — read by install.sh and check.sh; font:Family for a font
 dunst         dunst      required
 notify-send   libnotify
+font:GeistMono Nerd Font|font:JetBrains Mono  otf-geist-mono-nerd
