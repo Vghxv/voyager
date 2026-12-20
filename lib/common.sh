@@ -70,7 +70,26 @@ read_mode() { "$THEME_CMD"; }
 # A component's `deps` file has one line per command it calls or font it shows:
 #   command[|alternative] package [required]
 # e.g. "nmcli|iw iw" is satisfied by either command. A font is written font:Family
-# (spaces allowed) and found with fc-list, e.g. "font:DejaVu Sans ttf-dejavu".
+# (spaces allowed) and found with fc-list, e.g. "font:DejaVu Sans ttf-dejavu". A GTK
+# theme is written gtk:Name, found in the themes folders, e.g. "gtk:adw-gtk3 adw-gtk-theme".
+
+# has_gtk_theme <name>: a GTK theme of that name is installed, system-wide or yours.
+has_gtk_theme() {
+  local d
+  for d in "$DATA_HOME/themes" "$HOME/.themes" /usr/local/share/themes /usr/share/themes; do
+    [[ -d "$d/$1" ]] && return 0
+  done
+  return 1
+}
+
+# has_cursor_theme <name>: an icon theme of that name (cursors are icon themes) is installed.
+has_cursor_theme() {
+  local d
+  for d in "$DATA_HOME/icons" "$HOME/.icons" /usr/local/share/icons /usr/share/icons; do
+    [[ -d "$d/$1/cursors" ]] && return 0
+  done
+  return 1
+}
 
 # missing_deps <deps file>: print "package" or "package required" per missing line.
 missing_deps() {
@@ -85,6 +104,7 @@ missing_deps() {
     found=0
     for alt in "${alts[@]}"; do
       if [[ "$alt" == font:* ]]; then fc-list -q "${alt#font:}" && found=1
+      elif [[ "$alt" == gtk:* ]]; then has_gtk_theme "${alt#gtk:}" && found=1
       else command -v "$alt" >/dev/null && found=1; fi
       (( found )) && break
     done
@@ -119,12 +139,12 @@ check_deps() {
 # backup_file <target> <new-content>
 # Copies <target> to <target>.bak-YYYYmmdd-HHMMSS, unless it does not exist or is
 # already voyager's (same content, or an older voyager version: first line starts
-# with "# voyager"). Backing up voyager's own file would make --restore bring
-# voyager back instead of your original.
+# with "# voyager", or "-- voyager" in Lua). Backing up voyager's own file would
+# make --restore bring voyager back instead of your original.
 backup_file() {
   local target="$1" new="$2" bak
   [[ -f "$target" ]] || return 0
-  if cmp -s "$target" "$new" || [[ "$(head -1 "$target")" == "# voyager"* ]]; then
+  if cmp -s "$target" "$new" || [[ "$(head -1 "$target")" == @("# voyager"|"-- voyager")* ]]; then
     echo "  $target is already voyager's — no backup needed"
     return 0
   fi
@@ -156,6 +176,20 @@ restore_latest() {
   last="$(latest_backup "$target")" || { red "No backup found ($target.bak-*)."; return 1; }
   cp -a "$last" "$target"
   green "Restored $last -> $target"
+}
+
+# ---------- Hyprland ----------
+HYPR_CONF="$CONFIG_HOME/hypr/hyprland.lua"   # voyager's, from ./hypr/install.sh
+HYPR_USER="$CONFIG_HOME/hypr/user.lua"        # yours, loaded at the end of it
+
+# hypr_lines <extended regex>: where hyprland.lua and user.lua match it outside a
+# -- comment, as "hyprland.lua:28,user.lua:3". Empty if nowhere.
+hypr_lines() {
+  local f
+  for f in "$HYPR_CONF" "$HYPR_USER"; do
+    [[ -f "$f" ]] || continue
+    grep -nE -- "$1" "$f" | grep -vE '^[0-9]+:[[:space:]]*--' | cut -d: -f1 | sed "s|^|${f##*/}:|"
+  done | paste -sd,
 }
 
 # ---------- light / dark ----------

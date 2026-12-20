@@ -13,13 +13,22 @@ A click outside the power menu or volume popup closes it.
 ./eww/install.sh
 ```
 
-`eww` must be on `PATH`, Hyprland's included (AUR: `eww`, or build it). The installer lists any other packages the bar needs and copies everything to `~/.config/eww`. An eww config of your own is first moved, as a whole, to `~/.config/eww.bak-<date>`. Running the installer again overwrites voyager's files without a backup, leaves other files there alone and reloads a running bar, so edit the bar in this repo, not in `~/.config/eww`.
+`eww` must be on `PATH`, the systemd user manager's included (AUR: `eww`, or build it). The installer lists any other packages the bar needs, copies everything to `~/.config/eww`, and starts the bar as a systemd user service (see [Start](#start)). An eww config of your own is first moved, as a whole, to `~/.config/eww.bak-<date>`. Running the installer again overwrites voyager's files without a backup, leaves other files there alone and reloads a running bar, so edit the bar in this repo, not in `~/.config/eww`.
 
 `./eww/install.sh --no-camera` installs the bar without the webcam button. Later runs keep it out until you run `./eww/install.sh --camera`.
 
-`./eww/install.sh --restore` removes the bar and puts your own config back. If you had none, it only removes the bar.
+`./eww/install.sh --restore` removes the bar and its service, and puts your own config back. If you had none, it only removes the bar.
 
 ## Start
+
+You need Hyprland started through [uwsm](https://github.com/Vladimir-csp/uwsm) (`uwsm start hyprland.desktop`), as for the [wallpaper](../awww/awww.md#install). The installer runs `bars.sh watch` as a systemd user service, `voyager-bars.service`. It starts with your graphical session, opens a bar on every monitor and follows monitors being plugged in or out. Each run of the installer restarts it, which leaves eww running: the bars and the tray icons stay. Nothing in `hyprland.lua` or `user.lua` should start it. If one still starts `bars.sh watch` from an older setup, remove that line (`./doctor.sh eww` finds it). Otherwise the two race at login, and the one that loses logs "already running" and exits.
+
+```bash
+systemctl --user restart voyager-bars   # restart the watcher (eww and its bars stay)
+journalctl --user -u voyager-bars       # why it stopped
+```
+
+By hand:
 
 ```bash
 ~/.config/eww/scripts/bars.sh           # open a bar on every monitor now
@@ -28,16 +37,13 @@ A click outside the power menu or volume popup closes it.
 ~/.config/eww/scripts/popup.sh power_menu   # toggle a popup (power_menu or sound) on the focused monitor (for a keybind)
 ```
 
-To start it at login and follow monitors being plugged in or out, add `bars.sh watch`:
-
-```lua
-local config = os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config"   -- hyprland.lua
-hl.exec_cmd(config .. "/eww/scripts/bars.sh watch")                              -- in hyprland.start
-```
-
 Use `bars.sh` rather than `eww open bar`: each bar needs to be told its monitor.
 
 The bar's messages and errors go to `~/.local/state/voyager/eww.log` (the previous run's to `eww.log.old`), not to `eww logs`.
+
+## Keys
+
+Voyager's [hyprland.lua](../hypr/hypr.md) binds Super+G (hide / show the bars, `bars.sh toggle`), Super+H (power menu, `popup.sh power_menu`) and Super+T (light / dark). With a Hyprland config of your own, bind those commands yourself, with full paths.
 
 ## Detected automatically
 
@@ -84,8 +90,11 @@ Start with `./doctor.sh eww`. Every bar script writes the reason it cannot work 
 
 | Symptom | Do this |
 |---|---|
-| No bar at all | `~/.config/eww/scripts/bars.sh`, then read its error, or `eww.log` |
-| Bar on one monitor only | `bars.sh` again; for hotplug, start it with `bars.sh watch` |
+| No bar at all | `systemctl --user restart voyager-bars`, then `journalctl --user -u voyager-bars` or `eww.log` |
+| No bar after login, but `bars.sh` by hand works | Hyprland was not started through uwsm: `uwsm start hyprland.desktop` |
+| Bar on one monitor only | `systemctl --user restart voyager-bars` (it follows hotplug) |
+| "another 'bars.sh watch' is already running" | your Hyprland config also starts it: remove that line, then `systemctl --user restart voyager-bars` |
+| Super+G or Super+H does nothing | install voyager's [hyprland.lua](../hypr/hypr.md), or bind the commands in [Keys](#keys) yourself |
 | A cell is empty (workspaces, brightness) | `eww.log`: it names the missing package or device |
 | Volume and mic cells are empty, and `eww.log` repeats "Connection refused" | the sound server is not running: `./doctor.sh eww` gives the command that starts it |
 | Bar looks wrong after a `git pull` | `./eww/install.sh` |

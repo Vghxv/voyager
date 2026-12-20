@@ -35,7 +35,7 @@ restore() {
   fi
   systemctl --user daemon-reload
   if [[ -f "$SKY_CMD" ]]; then rm -f "$SKY_CMD"; green "Removed $SKY_CMD"; fi
-  echo "The sky data stays in $VOYAGER_DATA and your view and wallpaper in $VOYAGER_STATE. Remove any voyager-sky toggle keybind from hyprland.lua by hand."
+  echo "The sky data stays in $VOYAGER_DATA and your view and wallpaper in $VOYAGER_STATE. Remove any voyager-sky toggle keybind from your user.lua by hand."
 }
 
 parse_option --restore -- "$@"

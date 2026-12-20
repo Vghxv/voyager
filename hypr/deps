@@ -1,0 +1,13 @@
+# command[|alternative]  package  [required]   — read by install.sh and check.sh; gtk:Theme for a GTK theme
+hyprctl        hyprland    required
+hypridle       hypridle    required
+hyprlock       hyprlock
+kitty          kitty
+rofi           rofi
+hyprshot       hyprshot
+wpctl          wireplumber
+pactl          libpulse
+brightnessctl  brightnessctl
+playerctl      playerctl
+gsettings      glib2
+gtk:adw-gtk3   adw-gtk-theme
