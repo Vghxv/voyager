@@ -1,0 +1,24 @@
+# voyager — the eww bar: a bar on every monitor, following hotplug (bars.sh watch)
+[Unit]
+Description=voyager eww bar (bars.sh watch)
+PartOf=graphical-session.target
+Requires=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+ConditionEnvironment=HYPRLAND_INSTANCE_SIGNATURE
+
+[Service]
+Type=simple
+# install.sh replaces this path with wherever it installed the bar
+ExecStart=%h/.config/eww/scripts/bars.sh watch
+# Stop only the watcher, not the eww daemon it started: a restart (each reinstall)
+# then keeps the bars and the tray icons, and the new watcher reuses that daemon.
+KillMode=process
+Restart=on-failure
+# 3: another bars.sh watch holds the lock (e.g. one hyprland.lua still starts)
+RestartPreventExitStatus=3
+RestartSec=2
+Slice=session.slice
+
+[Install]
+WantedBy=graphical-session.target

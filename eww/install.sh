@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# Install the eww bar: copy this folder to $XDG_CONFIG_HOME/eww and reload eww in place.
+# Install the eww bar: copy this folder to $XDG_CONFIG_HOME/eww, reload eww in place,
+# and run `bars.sh watch` as a systemd user service started with the graphical session
+# (restarted here on every run). The keys that open the bar and its popups are in
+# voyager's hyprland.lua (./hypr/install.sh).
 #
 #   ./eww/install.sh              install / update (moves an eww config of your own aside)
 #   ./eww/install.sh --no-camera  the same, without the webcam button; later updates keep it out
 #   ./eww/install.sh --camera     the same, with the webcam button back (the default)
-#   ./eww/install.sh --restore    remove voyager's bar and put that config back
+#   ./eww/install.sh --restore    remove voyager's bar and its service, and put your config back
 #
 # Edit the bar in this repo: an update overwrites voyager's files without a backup.
 # Docs: eww/eww.md
@@ -16,6 +19,8 @@ SRC="$(dirname "$(readlink -f "$0")")"
 source "$SRC/../lib/common.sh"
 
 DEST="$CONFIG_HOME/eww"
+UNIT=voyager-bars.service
+UNIT_FILE="$SYSTEMD_USER/$UNIT"
 
 # voyager's eww.scss has always started with this
 is_voyager() { [[ "$(head -1 "$DEST/eww.scss" 2>/dev/null)" == "// voyager"* ]]; }
@@ -48,6 +53,9 @@ restore() {
       exit 1
     fi
   fi
+  if systemctl --user disable --now "$UNIT" 2>/dev/null; then green "Stopped and disabled $UNIT"; fi
+  if [[ -f "$UNIT_FILE" ]]; then rm -f "$UNIT_FILE"; green "Removed $UNIT_FILE"; fi
+  systemctl --user daemon-reload
   eww ping >/dev/null 2>&1 && { eww close-all || true; }   # a late answer is not a failure, see reload
   rm -f "$THEME_HOOKS/eww"
   (cd "$DEST" && rm -f "${files[@]}")
@@ -60,8 +68,35 @@ restore() {
       green "Reloaded eww"
     fi
   fi
-  echo "Remove any bars.sh or popup.sh lines from hyprland.lua by hand."
 }
+
+# install_unit: voyager-bars.service, with ExecStart pointing at $DEST; enabled, and
+# restarted now when there is a graphical session to run in.
+install_unit() {
+  local unit line exec="$DEST/scripts/bars.sh"
+  exec="${exec//\\/\\\\}"; exec="${exec//\"/\\\"}"; exec="${exec//%/%%}"   # systemd quoting
+  unit="$(mktemp)"
+  while IFS= read -r line; do
+    [[ "$line" == ExecStart=* ]] && line="ExecStart=\"$exec\" watch"
+    printf '%s\n' "$line"
+  done < "$SRC/$UNIT" > "$unit"
+  install -D -m 644 "$unit" "$UNIT_FILE"
+  rm -f "$unit"
+  systemctl --user daemon-reload
+  systemctl --user enable -q "$UNIT"
+  if systemctl --user is-active -q graphical-session.target \
+     && systemctl --user show-environment | grep -q '^HYPRLAND_INSTANCE_SIGNATURE='; then
+    # a watcher started some other way (hyprland.lua, a terminal) holds the lock and the
+    # service's would exit: stop it. The eww daemon and its bars stay.
+    pkill -f -- "eww/scripts/bars.sh watch" 2>/dev/null && sleep 0.5 || true
+    systemctl --user restart "$UNIT"
+    green "Started $UNIT (the bar starts with every graphical session)"
+  else
+    yellow "  ! No systemd graphical session with Hyprland: $UNIT is enabled but does not run."
+    echo "    Start Hyprland through uwsm (uwsm start hyprland.desktop); the bar then starts with it."
+  fi
+}
+
 
 parse_option --camera --no-camera --restore -- "$@"
 require_user
@@ -94,7 +129,6 @@ else echo "Webcam button: off (put it back: ./eww/install.sh --camera)"; fi
 if eww ping >/dev/null 2>&1; then
   reload || { red "The bar did not reload: fix the error above, then run this again."; exit 1; }
   green "Reloaded the bar"
-else
-  echo "eww is not running. Start it:  $DEST/scripts/bars.sh   (at login: see eww/eww.md#start)"
 fi
+install_unit
 echo "Undo:  ./eww/install.sh --restore"

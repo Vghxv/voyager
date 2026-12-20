@@ -8,7 +8,8 @@ SRC="$(dirname "$(readlink -f "$0")")"
 # shellcheck source=../lib/common.sh
 source "$SRC/../lib/common.sh"
 DEST="$CONFIG_HOME/eww"
-START="$DEST/scripts/bars.sh   (errors: $VOYAGER_STATE/eww.log)"
+UNIT=voyager-bars.service
+START="systemctl --user restart $UNIT   (errors: $VOYAGER_STATE/eww.log, journalctl --user -u $UNIT -n 20)"
 FIX="./eww/install.sh"
 
 [[ -f "$DEST/eww.yuck" ]] || not_installed "$FIX"
@@ -38,6 +39,20 @@ fi
 cd "$SRC/icons" || exit 1
 check_files "icons" "$FIX" "$SRC/icons" "$DEST/assets" light/*.png dark/*.png
 check_same "$SRC/theme-hook.sh" "$THEME_HOOKS/eww" "$FIX"
+
+# the service that starts the bar
+if [[ ! -f "$SYSTEMD_USER/$UNIT" ]]; then fail "$UNIT is missing, so the bar does not start at login" "$FIX"
+elif ! systemctl --user is-enabled -q "$UNIT" 2>/dev/null; then fail "$UNIT is not enabled" "$FIX"
+else pass "$UNIT is enabled"; fi
+if ! systemctl --user is-active -q graphical-session.target; then
+  fail "graphical-session.target is not active, so $UNIT never starts" "start Hyprland through uwsm: uwsm start hyprland.desktop"
+elif systemctl --user is-active -q "$UNIT"; then pass "$UNIT is running"
+else fail "$UNIT is not running" "$START"; fi
+
+# a second watcher would race the service at login: one of them exits
+lines=$(hypr_lines 'bars\.sh watch')
+if [[ -n "$lines" ]]; then fail "your Hyprland config also starts bars.sh watch ($lines)" "remove it: $UNIT starts it"
+else pass "the Hyprland config leaves bars.sh watch to $UNIT"; fi
 
 if ! eww ping >/dev/null 2>&1; then
   fail "eww daemon is not running" "$START"
