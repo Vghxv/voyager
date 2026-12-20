@@ -70,21 +70,6 @@
     )
   )
 
-(defwidget w_sound [class]
-    (box
-      :class class
-      (scale
-        :min 0
-        :max 101
-        :scroll-amount volume_scroll_amount
-        :onchange "wpctl set-volume @DEFAULT_AUDIO_SINK@ {}%"
-        :active {volume != "Muted" && volume != ""}   ; locked while muted or missing
-        :value {volume == "Muted" || volume == "" ? 0 : volume}
-        )
-      )
-  )
-
-
 (defwidget cBoxStart [monitor]
   (box :space-evenly false
        :spacing 10
@@ -116,7 +101,6 @@
     :space-evenly false 
     :halign "end"
     (cell :width 80 (w_wifi))
-    (cell :width 100 (w_sound :class "sound"))
     (cell :width 40 (w_volctl :class "element" :monitor monitor))
     (cell :width 80 (w_brightness :class "element"))
     (box :visible camera_button (cell :width 40 (w_camera)))

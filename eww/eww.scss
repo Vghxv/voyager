@@ -132,7 +132,7 @@ tooltip {
   }
 
   // right side
-  .systray, .sound { @include cell($p); padding: $global-padding; }
+  .systray        { @include cell($p); padding: $global-padding; }
   .camera_on       { @include cell($p); @include ok($p); padding: $global-padding; }
   .bat-low         { @include cell($p); @include bad($p); }
   .bat-mid         { @include cell($p); @include warn($p); }
