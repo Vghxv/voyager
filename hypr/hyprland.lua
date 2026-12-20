@@ -20,16 +20,31 @@ local launcher = "rofi -show drun"
 -- every monitor at its preferred mode, placed automatically; set yours in user.lua
 hl.monitor({ output = "", mode = "preferred", position = "auto" })
 
+----------------
+---- CURSOR ----
+----------------
+-- Set before Hyprland loads its cursor, and (third argument true) exported to the
+-- systemd/D-Bus environment, so apps started as services get it too. The size is
+-- 24 unless XCURSOR_SIZE (and HYPRCURSOR_SIZE) is already set, e.g. in uwsm/env.
+-- A theme change takes effect at the next login (or: hyprctl setcursor <theme> <size>).
+local xcursor_theme = "BreezeX-RosePine-Linux" -- AUR rose-pine-cursor: apps
+local hyprcursor_theme = "rose-pine-hyprcursor" -- AUR rose-pine-hyprcursor: Hyprland itself
+local cursor_size = os.getenv("XCURSOR_SIZE") or "24"
+hl.env("XCURSOR_THEME", xcursor_theme, true)
+hl.env("XCURSOR_SIZE", cursor_size, true)
+hl.env("HYPRCURSOR_THEME", hyprcursor_theme, true)
+hl.env("HYPRCURSOR_SIZE", os.getenv("HYPRCURSOR_SIZE") or cursor_size, true)
+
 -------------------
 ---- AUTOSTART ----
 -------------------
 -- The bar, the wallpaper and hypridle start as systemd user services, not here.
-local cursor_size = os.getenv("XCURSOR_SIZE") or "24"
 hl.on("hyprland.start", function()
     hl.exec_cmd('gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"') -- GTK4
     hl.exec_cmd('gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3"')
-    hl.exec_cmd('gsettings set org.gnome.desktop.interface cursor-theme "BreezeX-RosePine-Linux"')
-    hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-size " .. cursor_size)
+    -- GTK's cursor: read at start, after user.lua, so an hl.env there applies here too
+    hl.exec_cmd('gsettings set org.gnome.desktop.interface cursor-theme "' .. os.getenv("XCURSOR_THEME") .. '"')
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-size " .. os.getenv("XCURSOR_SIZE"))
 end)
 
 -----------------------

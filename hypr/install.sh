@@ -17,6 +17,7 @@ source "$SRC/../lib/common.sh"
 IDLE="$CONFIG_HOME/hypr/hypridle.conf"
 IDLE_UNIT=hypridle.service
 CURSOR=BreezeX-RosePine-Linux
+HYPRCURSOR=rose-pine-hyprcursor
 
 is_voyagers() { [[ "$(head -1 "$1" 2>/dev/null)" == @("# voyager"|"-- voyager")* ]]; }
 
@@ -66,6 +67,7 @@ if [[ "$OPT" == --restore ]]; then restore; exit; fi
 
 check_deps "$SRC/deps"
 has_cursor_theme "$CURSOR" || yellow "Missing (the default cursor shows instead): the $CURSOR cursor theme, AUR package rose-pine-cursor"
+has_hyprcursor_theme "$HYPRCURSOR" || yellow "Missing (Hyprland falls back to the $CURSOR cursor): the $HYPRCURSOR hyprcursor theme, AUR package rose-pine-hyprcursor"
 
 backup_file "$HYPR_CONF" "$SRC/hyprland.lua"
 install -D -m 644 "$SRC/hyprland.lua" "$HYPR_CONF"
