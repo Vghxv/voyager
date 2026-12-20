@@ -7,14 +7,14 @@
 # change a colour here, then in each of those files.
 #
 # name       colour   files that use it (from the repo root)
-navy         #14141F  eww/eww.scss dunst/themes/light.conf hyprlock/hyprlock.conf plymouth/voyager/voyager.script
+navy         #14141F  eww/eww.scss dunst/themes/light.conf hyprlock/hyprlock.conf plymouth/voyager/voyager.script hypr/hyprland.lua
 void         #05050D  eww/eww.scss plymouth/voyager/voyager.script
 mist         #D9D9F2  eww/eww.scss dunst/themes/light.conf dunst/themes/dark.conf hyprlock/hyprlock.conf plymouth/voyager/voyager.script src/art/logo.svg
-indigo       #8B8FF0  eww/eww.scss dunst/themes/light.conf dunst/themes/dark.conf hyprlock/hyprlock.conf src/art/logo.svg
-teal         #5EEAD4  eww/eww.scss dunst/themes/light.conf dunst/themes/dark.conf hyprlock/hyprlock.conf src/art/ring.svg
+indigo       #8B8FF0  eww/eww.scss dunst/themes/light.conf dunst/themes/dark.conf hyprlock/hyprlock.conf src/art/logo.svg hypr/hyprland.lua
+teal         #5EEAD4  eww/eww.scss dunst/themes/light.conf dunst/themes/dark.conf hyprlock/hyprlock.conf src/art/ring.svg hypr/hyprland.lua
 red          #FF3355  eww/eww.scss dunst/themes/light.conf dunst/themes/dark.conf hyprlock/hyprlock.conf
 amber        #F0C674  eww/eww.scss
 ink          #0A0A14  eww/eww.scss dunst/themes/dark.conf hyprlock/hyprlock.conf
-dim-light    #5A5A78  eww/eww.scss dunst/themes/light.conf
-dim-dark     #7A7AA0  eww/eww.scss dunst/themes/dark.conf
+dim-light    #5A5A78  eww/eww.scss dunst/themes/light.conf hypr/hyprland.lua
+dim-dark     #7A7AA0  eww/eww.scss dunst/themes/dark.conf hypr/hyprland.lua
 pink         #FFB3C0  eww/eww.scss dunst/themes/light.conf dunst/themes/dark.conf

@@ -14,7 +14,7 @@ cd "$(dirname "$(readlink -f "$0")")" || exit 1
 source lib/common.sh
 
 # every folder with a check.sh, boot first and the notifications last
-ORDER=(plymouth hyprlock awww eww dunst)
+ORDER=(plymouth hypr hyprlock awww eww dunst)
 known=()
 for c in "${ORDER[@]}" */; do
   c="${c%/}"

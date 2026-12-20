@@ -70,7 +70,26 @@ read_mode() { "$THEME_CMD"; }
 # A component's `deps` file has one line per command it calls or font it shows:
 #   command[|alternative] package [required]
 # e.g. "nmcli|iw iw" is satisfied by either command. A font is written font:Family
-# (spaces allowed) and found with fc-list, e.g. "font:DejaVu Sans ttf-dejavu".
+# (spaces allowed) and found with fc-list, e.g. "font:DejaVu Sans ttf-dejavu". A GTK
+# theme is written gtk:Name, found in the themes folders, e.g. "gtk:adw-gtk3 adw-gtk-theme".
+
+# has_gtk_theme <name>: a GTK theme of that name is installed, system-wide or yours.
+has_gtk_theme() {
+  local d
+  for d in "$DATA_HOME/themes" "$HOME/.themes" /usr/local/share/themes /usr/share/themes; do
+    [[ -d "$d/$1" ]] && return 0
+  done
+  return 1
+}
+
+# has_cursor_theme <name>: an icon theme of that name (cursors are icon themes) is installed.
+has_cursor_theme() {
+  local d
+  for d in "$DATA_HOME/icons" "$HOME/.icons" /usr/local/share/icons /usr/share/icons; do
+    [[ -d "$d/$1/cursors" ]] && return 0
+  done
+  return 1
+}
 
 # missing_deps <deps file>: print "package" or "package required" per missing line.
 missing_deps() {
@@ -85,6 +104,7 @@ missing_deps() {
     found=0
     for alt in "${alts[@]}"; do
       if [[ "$alt" == font:* ]]; then fc-list -q "${alt#font:}" && found=1
+      elif [[ "$alt" == gtk:* ]]; then has_gtk_theme "${alt#gtk:}" && found=1
       else command -v "$alt" >/dev/null && found=1; fi
       (( found )) && break
     done
