@@ -119,12 +119,12 @@ check_deps() {
 # backup_file <target> <new-content>
 # Copies <target> to <target>.bak-YYYYmmdd-HHMMSS, unless it does not exist or is
 # already voyager's (same content, or an older voyager version: first line starts
-# with "# voyager"). Backing up voyager's own file would make --restore bring
-# voyager back instead of your original.
+# with "# voyager", or "-- voyager" in Lua). Backing up voyager's own file would
+# make --restore bring voyager back instead of your original.
 backup_file() {
   local target="$1" new="$2" bak
   [[ -f "$target" ]] || return 0
-  if cmp -s "$target" "$new" || [[ "$(head -1 "$target")" == "# voyager"* ]]; then
+  if cmp -s "$target" "$new" || [[ "$(head -1 "$target")" == @("# voyager"|"-- voyager")* ]]; then
     echo "  $target is already voyager's — no backup needed"
     return 0
   fi
@@ -156,6 +156,18 @@ restore_latest() {
   last="$(latest_backup "$target")" || { red "No backup found ($target.bak-*)."; return 1; }
   cp -a "$last" "$target"
   green "Restored $last -> $target"
+}
+
+# ---------- Hyprland ----------
+HYPR_CONF="$CONFIG_HOME/hypr/hyprland.lua"
+# what eww/voyager.lua binds, as an extended regex: hyprland.lua should not bind it too
+HYPR_KEYS='bars\.sh toggle|popup\.sh power_menu|voyager-theme toggle'
+
+# hypr_lines <extended regex>: the numbers (1,2,...) of hyprland.lua's lines that match
+# outside a -- comment. Empty without hyprland.lua.
+hypr_lines() {
+  [[ -f "$HYPR_CONF" ]] || return 0
+  grep -nE -- "$1" "$HYPR_CONF" | grep -vE '^[0-9]+:[[:space:]]*--' | cut -d: -f1 | paste -sd,
 }
 
 # ---------- light / dark ----------

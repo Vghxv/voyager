@@ -44,9 +44,8 @@ if systemctl --user is-active -q "$LISTEN_UNIT"; then pass "$LISTEN_UNIT is runn
 else fail "$LISTEN_UNIT is not running" "systemctl --user restart $LISTEN_UNIT   (why: journalctl --user -u $LISTEN_UNIT -n 20)"; fi
 
 # a listen started by Hyprland too would race the service at login: one of them exits
-HYPR_CONF="$CONFIG_HOME/hypr/hyprland.lua"
 if [[ -f "$HYPR_CONF" ]]; then
-  lines=$(grep -n 'voyager-sky listen' "$HYPR_CONF" | grep -v '^[0-9]*:\s*--' | cut -d: -f1 | paste -sd,)
+  lines=$(hypr_lines 'voyager-sky listen')
   if [[ -n "$lines" ]]; then fail "$HYPR_CONF also starts voyager-sky listen (line $lines)" "remove it: $LISTEN_UNIT starts it"
   else pass "hyprland.lua leaves voyager-sky listen to $LISTEN_UNIT"; fi
 fi

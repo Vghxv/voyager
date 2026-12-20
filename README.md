@@ -38,13 +38,27 @@ The bar and the notifications have a light and a dark mode and switch together:
 ~/.local/bin/voyager-theme              # show the current mode
 ```
 
-Bind `toggle` to a key, e.g. in `hyprland.lua` (with the full path: `~/.local/bin` is often not on Hyprland's `PATH`):
-
-```lua
-hl.bind("SUPER + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/voyager-theme toggle"))
-```
+Super+T runs `toggle`: see [Hyprland](#hyprland).
 
 The mode is saved in `~/.local/state/voyager/theme`; scripts should ask `voyager-theme` for it rather than read the file. Switching runs one small hook per component from `~/.local/share/voyager/theme.d/`, which the eww and dunst installers put there. If a hook fails, the others still run and the error tells you how to retry it.
+
+## Hyprland
+
+Nothing in `hyprland.lua` is needed beyond loading `voyager.lua`. The bar and the wallpaper start as systemd user services with your graphical session (Hyprland started through uwsm), and `./eww/install.sh` writes voyager's keybinds to `~/.config/hypr/voyager.lua`. Load it with this line, which does nothing if the file is missing:
+
+```lua
+pcall(dofile, (os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config") .. "/hypr/voyager.lua")
+```
+
+`voyager.lua` claims these keys. Don't bind them in `hyprland.lua` too:
+
+| Key | Does |
+|---|---|
+| Super+G | hide / show the bars |
+| Super+H | power menu |
+| Super+T | light / dark |
+
+`./eww/install.sh --restore` removes the file. `./doctor.sh eww` checks that `hyprland.lua` loads it, binds none of its keys and does not start the bar itself.
 
 ## How the pieces fit
 
@@ -56,7 +70,7 @@ Each folder holds its files, an `install.sh`, a `check.sh` (used by `doctor.sh`)
 plymouth/    boot unlock screen     (preview.sh tries it without rebooting)
 hyprlock/    lock screen
 awww/        wallpaper: voyager-sky (Rust, drag mode + renderer), sky data, systemd unit
-eww/         the bar
+eww/         the bar, its systemd unit, voyager.lua (the keybinds)
 dunst/       notifications
 lib/         helpers shared by the scripts, voyager-theme
 src/         the Plymouth generators; art/ the SVG artwork, sky/ the scripts that build awww/sky
@@ -69,10 +83,10 @@ Installed files follow the [XDG Base Directory spec](https://specifications.free
 | Folder | Variable | What voyager keeps there |
 |---|---|---|
 | `~/.local/bin` | — | `voyager-sky`, `voyager-theme` |
-| `~/.local/share` | `XDG_DATA_HOME` | `voyager/`: the sky data, the lock screen's probe and the light/dark hooks; `systemd/user/`: the wallpaper's two units |
+| `~/.local/share` | `XDG_DATA_HOME` | `voyager/`: the sky data, the lock screen's probe and the light/dark hooks; `systemd/user/`: the wallpaper's two units and the bar's |
 | `~/.local/state` | `XDG_STATE_HOME` | `voyager/`: the wallpaper, lock screen image, saved view and light/dark mode, the bar's log |
 | `~/.cache` | `XDG_CACHE_HOME` | `voyager-sky/`: downloads, only if you rebuild the sky data |
-| `~/.config` | `XDG_CONFIG_HOME` | `voyager/stars.json`, which you write; the configs of eww, dunst and hyprlock, where those programs look for them |
+| `~/.config` | `XDG_CONFIG_HOME` | `voyager/stars.json`, which you write; the configs of eww, dunst and hyprlock, where those programs look for them; `hypr/voyager.lua`, voyager's keybinds |
 
 A few things are kept in step by hand, because they change rarely:
 
