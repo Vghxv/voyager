@@ -11,12 +11,15 @@ FIX="./hypr/install.sh"
 IDLE="$CONFIG_HOME/hypr/hypridle.conf"
 IDLE_UNIT=hypridle.service
 CURSOR=BreezeX-RosePine-Linux
+HYPRCURSOR=rose-pine-hyprcursor
 
 [[ "$(head -1 "$HYPR_CONF" 2>/dev/null)" == "-- voyager"* ]] || not_installed "$FIX"
 
 check_deps_report "$SRC/deps" "hypr"
 if has_cursor_theme "$CURSOR"; then pass "cursor theme $CURSOR is installed"
 else fail "cursor theme $CURSOR is missing: the default cursor shows instead" "install rose-pine-cursor from the AUR"; fi
+if has_hyprcursor_theme "$HYPRCURSOR"; then pass "hyprcursor theme $HYPRCURSOR is installed"
+else fail "hyprcursor theme $HYPRCURSOR is missing: Hyprland falls back to the $CURSOR cursor" "install rose-pine-hyprcursor from the AUR"; fi
 
 check_same "$SRC/hyprland.lua" "$HYPR_CONF" "$FIX"
 check_same "$SRC/hypridle.conf" "$IDLE" "$FIX   (or --restore for your own)"

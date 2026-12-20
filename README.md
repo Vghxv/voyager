@@ -87,7 +87,7 @@ Each installer checks its own packages and prints the `pacman` line for what is 
 
 | Component | Packages |
 |---|---|
-| Hyprland | **hyprland**, **hypridle**, hyprlock, kitty, rofi, hyprshot, wireplumber, libpulse, brightnessctl, playerctl, glib2, adw-gtk-theme; uwsm to start it; the cursor theme is `rose-pine-cursor` from the AUR |
+| Hyprland | **hyprland**, **hypridle**, hyprlock, kitty, rofi, hyprshot, wireplumber, libpulse, brightnessctl, playerctl, glib2, adw-gtk-theme; uwsm to start it; the cursor themes are `rose-pine-cursor` and `rose-pine-hyprcursor` from the AUR |
 | hyprlock | **hyprlock**, ttf-dejavu |
 | Wallpaper | **awww**, **rust**, **hyprland**, noto-fonts-cjk |
 | eww | `eww` from the AUR; hyprland, jq, socat, inotify-tools, libpulse, wireplumber, pavucontrol, iw (or NetworkManager), network-manager-applet, blueman, otf-geist-mono-nerd |

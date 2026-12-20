@@ -91,6 +91,15 @@ has_cursor_theme() {
   return 1
 }
 
+# has_hyprcursor_theme <name>: a hyprcursor theme of that name (a manifest in an icons folder) is installed.
+has_hyprcursor_theme() {
+  local d
+  for d in "$DATA_HOME/icons" "$HOME/.icons" /usr/local/share/icons /usr/share/icons; do
+    [[ -f "$d/$1/manifest.hl" || -f "$d/$1/manifest.toml" ]] && return 0
+  done
+  return 1
+}
+
 # missing_deps <deps file>: print "package" or "package required" per missing line.
 missing_deps() {
   local line words pkg req alt alts found
