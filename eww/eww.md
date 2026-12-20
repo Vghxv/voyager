@@ -3,7 +3,7 @@
 A top bar on every monitor, styled as a HUD: square cells, monospace text, a thin indigo frame. Teal means "ok" (wifi connected, charging, camera on), amber means a half-empty battery, red means low battery or no wifi. It has a [light and a dark mode](../README.md#light-and-dark).
 
 - **Left:** power menu, clock, date, workspaces. Click a workspace to switch to it; each bar highlights the workspace on its own monitor.
-- **Right:** wifi, volume slider, [volume button](#volume), brightness, [webcam on/off](#webcam) (optional), battery (hover for time left), system tray (wifi and bluetooth menus come from `nm-applet` and `blueman-applet`, which start at login on their own).
+- **Right:** wifi, [volume button](#volume), brightness, [webcam on/off](#webcam) (optional), battery (hover for time left), system tray (wifi and bluetooth menus come from `nm-applet` and `blueman-applet`, which start at login on their own).
 
 A click outside the power menu or volume popup closes it.
 
@@ -63,7 +63,7 @@ Without this rule the camera indicator still works, but the button does nothing.
 
 ## Volume
 
-The speaker-wave button: left click opens a speaker + mic popup under it, right click opens pavucontrol. The bar and popup control whichever device is the default, and follow it when it switches (e.g. headphones connecting).
+The speaker-wave button: left click opens a speaker + mic popup under it, right click opens pavucontrol. The popup controls whichever device is the default, and follows it when it switches (e.g. headphones connecting).
 
 Each scroll notch moves the sliders by `volume_scroll_amount` (in `var.yuck`, in percent) through `:scroll-amount`, which needs an eww built with that addition to its `scale` widget.
 
@@ -86,7 +86,7 @@ Start with `./doctor.sh eww`. Every bar script writes the reason it cannot work 
 |---|---|
 | No bar at all | `~/.config/eww/scripts/bars.sh`, then read its error, or `eww.log` |
 | Bar on one monitor only | `bars.sh` again; for hotplug, start it with `bars.sh watch` |
-| A cell is empty (workspaces, volume, brightness) | `eww.log`: it names the missing package or device |
+| A cell is empty (workspaces, brightness) | `eww.log`: it names the missing package or device |
 | Volume and mic cells are empty, and `eww.log` repeats "Connection refused" | the sound server is not running: `./doctor.sh eww` gives the command that starts it |
 | Bar looks wrong after a `git pull` | `./eww/install.sh` |
 | Webcam button does nothing | add the sudoers rule above |
